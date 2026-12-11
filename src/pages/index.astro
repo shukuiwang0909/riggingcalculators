@@ -17,6 +17,7 @@ const jsonLd = [
     "@type": "CollectionPage",
     "name": "Rigging & Lifting Calculator Hub",
     "url": siteUrl,
+    "dateModified": "2026-12-11",
     "hasPart": [
       { "@type": "WebPage", "name": "Shackle Size Calculator", "url": `${siteUrl}/shackle-size-calculator` },
       { "@type": "WebPage", "name": "Sling Angle Calculator", "url": `${siteUrl}/sling-angle-calculator` },
@@ -35,8 +36,8 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
 ---
 
 <Base 
-  title="Free Rigging Calculator — Get Exact Specs in Seconds | riggingcalculators.com"
-  description="Free online engineering calculators for rigging & lifting. Calculate WLL, sling angles, shackle sizes & wire rope capacity. ASME B30.9 compliant. No signup, no PDF."
+  title="Free Rigging Calculators | Shackle, Sling & Wire Rope Tools"
+  description="Free shackle size, sling angle, wire rope capacity and crane load calculators based on ASME B30.9, B30.26 and ISO 2408 data. Reference only; no signup."
   canonical="/"
   jsonLd={jsonLd}
   breadcrumbItems={breadcrumbItems}
@@ -75,7 +76,7 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
       <div>
         <div class="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 rounded-full px-4 py-1.5 mb-6">
           <span class="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></span>
-          <span class="text-amber-400 text-sm font-medium">ASME B30.9 / B30.26 Compliant</span>
+          <span class="text-amber-400 text-sm font-medium">Based on ASME B30.9 / B30.26 / ISO 2408</span>
         </div>
         
         <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
@@ -83,8 +84,8 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
           <span class="text-amber-400">Get Exact Specs in Seconds</span>
         </h1>
         
-        <p class="text-xl text-gray-400 mb-8 leading-relaxed">
-          Calculate WLL, sling angles, shackle sizes & wire rope capacity. No signup. No PDF. Just answers.
+        <p class="text-lg text-gray-300 mb-8 leading-relaxed">
+          Rigging Calculators provides free tools for shackle sizing, sling angle tension, wire rope capacity and crane load moment. Built for riggers, site engineers and procurement teams, these calculators use ASME B30.9, B30.26 and ISO 2408 data for preliminary checks; always verify final rigging with manufacturer load charts and a qualified rigger.
         </p>
         
         <div class="flex flex-wrap gap-4">
@@ -207,7 +208,7 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-12">
       <h2 class="text-3xl font-bold text-white mb-4">Free Rigging & Lifting Calculators</h2>
-      <p class="text-gray-400 max-w-2xl mx-auto">Engineering-grade calculators for field riggers, site engineers, and procurement teams. All calculations based on ASME B30.9, B30.26, and ISO 2408 standards.</p>
+      <p class="text-gray-400 max-w-2xl mx-auto">Free reference tools for field riggers, site engineers, and procurement teams, based on published ASME B30.9, B30.26, and ISO 2408 data. No signup required.</p>
     </div>
     
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -239,6 +240,26 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
         <div class="mt-4 text-amber-400 text-sm font-medium">Calculate →</div>
       </a>
     </div>
+    <div class="glass-card p-6 lg:p-8 mt-10 grid lg:grid-cols-2 gap-8">
+      <div>
+        <h3 class="text-lg font-bold text-white mb-3">Standards basis and limitations</h3>
+        <ul class="list-disc pl-5 text-sm text-gray-400 space-y-2">
+          <li>All calculators and charts are free to use with no account required.</li>
+          <li>Designed for riggers, site engineers and procurement teams during preliminary planning.</li>
+          <li>Uses published ASME B30.9 / B30.26 rigging guidance, ISO 2408 wire rope data and ASME B30.5 load-moment principles.</li>
+        </ul>
+        <p class="text-sm text-gray-400 mt-4"><strong class="text-white">Limitations:</strong> Results cover straight, concentric static loads only. Side loading, shock loads, end-termination efficiency and wear can reduce capacity. Always verify with manufacturer load charts and a qualified rigger.</p>
+      </div>
+      <div class="flex flex-col justify-between gap-6">
+        <div>
+          <h3 class="text-sm font-semibold text-amber-400 uppercase tracking-wider mb-3">Related calculator checks</h3>
+          <p class="text-sm text-gray-400 leading-relaxed">
+            Start with the <a href="/shackle-size-calculator" class="text-white underline decoration-amber-400 underline-offset-4 hover:text-amber-400">Shackle Size Calculator</a> to size the connection, check multi-leg tension with the <a href="/sling-angle-calculator" class="text-white underline decoration-amber-400 underline-offset-4 hover:text-amber-400">Sling Angle Calculator</a>, and verify rope WLL with the <a href="/wire-rope-capacity-calculator" class="text-white underline decoration-amber-400 underline-offset-4 hover:text-amber-400">Wire Rope Capacity Calculator</a> before finalizing a lift plan.
+          </p>
+        </div>
+        <p class="text-xs text-gray-500 border-t border-ink-600/50 pt-4">Content last reviewed: <time datetime="2026-12-11">2026-12-11</time></p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -247,7 +268,7 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-12">
       <h2 class="text-3xl font-bold text-white mb-4">Free Rigging Specification Charts</h2>
-      <p class="text-gray-400">Complete WLL tables, dimensions, and capacity data. ASME B30.9 / B30.26 compliant.</p>
+      <p class="text-gray-400">Complete WLL tables, dimensions, and capacity data. Based on published ASME B30.9 / B30.26 data.</p>
     </div>
     
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
