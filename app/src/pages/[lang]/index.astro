@@ -17,12 +17,12 @@ const path = p(lang, '/');
 
 const meta = {
   en: {
-    title: 'Rigging Calculators — Free Shackle, Sling Angle, Wire Rope & Crane Load Tools',
-    description: 'Free engineering-grade rigging calculators: shackle sizing, sling angle tension, wire rope capacity and crane load checks. ASME B30.9 / B30.26 / ISO 2408 based. No signup.',
+    title: 'Free Rigging Calculators | Shackle, Sling & Wire Rope Tools',
+    description: 'Free shackle size, sling angle, wire rope capacity and crane load calculators based on ASME B30.9, B30.26 and ISO 2408 data. Reference only; no signup.',
   },
   zh: {
-    title: '吊装索具计算器 — 免费卸扣选型、吊装角度、钢丝绳载荷与吊车负荷工具',
-    description: '免费工程级吊装计算器：卸扣选型、吊索角度张力、钢丝绳载荷与吊车负荷校核，基于 ASME B30.9 / B30.26 / ISO 2408 标准，无需注册。',
+    title: '免费吊装索具计算器 | 卸扣选型、吊装角度与钢丝绳载荷工具',
+    description: '免费卸扣选型、吊索角度张力、钢丝绳载荷与吊车力矩计算器，参考 ASME B30.9、B30.26 与 ISO 2408 公开数据，无需注册，计算结果仅供初步参考。',
   },
 } as const;
 
@@ -45,7 +45,7 @@ const tools =
 
 const jsonLd = [
   webSite(),
-  collectionPage(meta[lang].title, meta[lang].description, path, lang, tools),
+  { ...collectionPage(meta[lang].title, meta[lang].description, path, lang, tools), dateModified: '2026-12-11' },
   faqPage(t.faq.items),
 ];
 ---
