@@ -645,6 +645,41 @@ const breadcrumbItems = [
 
 <!-- Calculator Script -->
 <script>
+  import {
+    recordCalculationFailure,
+    recordCalculationResult,
+    recordCalculationStart,
+    recordPrintExport,
+  } from '../lib/analytics';
+
+  const CALCULATOR_TYPE = 'wire_rope_capacity_calculator';
+
+  function instrumentNativeValidation(formId: string) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let recordingAttempt = false;
+    form.addEventListener('invalid', (event) => {
+      if (recordingAttempt) return;
+      recordingAttempt = true;
+
+      const field = event.target as HTMLInputElement | HTMLSelectElement | null;
+      recordCalculationStart(CALCULATOR_TYPE);
+      recordCalculationFailure(
+        CALCULATOR_TYPE,
+        field?.validationMessage || 'Please check the calculator inputs.',
+      );
+
+      setTimeout(() => { recordingAttempt = false; }, 0);
+    }, true);
+  }
+
+  instrumentNativeValidation('wire-rope-form');
+
+  window.addEventListener('beforeprint', () => {
+    recordPrintExport(CALCULATOR_TYPE, 'print');
+  });
+
   // Inline wire rope data (ISO 2408) for client-side calculation
   const WIRE_ROPES = [
     // 6x19 IWRC
@@ -691,18 +726,26 @@ const breadcrumbItems = [
 
   document.getElementById('wire-rope-form').addEventListener('submit', function(e) {
     e.preventDefault();
+    recordCalculationStart(CALCULATOR_TYPE);
+
+    try {
 
     const diameter = parseFloat(document.getElementById('diameter-input').value);
     const construction = document.getElementById('construction-input').value;
     const safetyFactor = parseFloat(document.getElementById('sf-input').value);
 
-    if (!diameter || diameter <= 0) return;
+    if (!diameter || diameter <= 0) {
+      recordCalculationFailure(CALCULATOR_TYPE, 'Diameter must be greater than zero.');
+      return;
+    }
 
     const rope = WIRE_ROPES.find(r => r.diameter_mm === diameter && r.construction === construction);
 
     if (!rope) {
       const available = [...new Set(WIRE_ROPES.filter(r => r.construction === construction).map(r => r.diameter_mm))].sort((a, b) => a - b);
-      alert('No ' + construction + ' data for ' + diameter + 'mm. Available diameters: ' + available.join(', ') + ' mm');
+      const reason = 'No ' + construction + ' data for ' + diameter + 'mm. Available diameters: ' + available.join(', ') + ' mm';
+      recordCalculationFailure(CALCULATOR_TYPE, reason);
+      alert(reason);
       return;
     }
 
@@ -724,6 +767,14 @@ const breadcrumbItems = [
 
     document.getElementById('rope-result').classList.remove('hidden');
 
+    recordCalculationResult(CALCULATOR_TYPE, {
+      diameterMm: diameter,
+      construction,
+      safetyFactor,
+      breakingLoadTonnes: rope.breaking_load_tonnes,
+      workingLoadLimitTonnes: wll,
+    });
+
     // Track event
     if (typeof gtag !== 'undefined') {
       gtag('event', 'tool_complete', {
@@ -733,6 +784,10 @@ const breadcrumbItems = [
         diameter_mm: diameter,
         safety_factor: safetyFactor
       });
+    }
+    } catch (error) {
+      recordCalculationFailure(CALCULATOR_TYPE, error);
+      throw error;
     }
   });
 

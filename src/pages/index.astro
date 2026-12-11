@@ -579,6 +579,41 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
 
 <!-- Calculator Script -->
 <script>
+  import {
+    recordCalculationFailure,
+    recordCalculationResult,
+    recordCalculationStart,
+    recordPrintExport,
+  } from '../lib/analytics';
+
+  const CALCULATOR_TYPE = 'shackle_size_calculator';
+
+  function instrumentNativeValidation(formId: string) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let recordingAttempt = false;
+    form.addEventListener('invalid', (event) => {
+      if (recordingAttempt) return;
+      recordingAttempt = true;
+
+      const field = event.target as HTMLInputElement | HTMLSelectElement | null;
+      recordCalculationStart(CALCULATOR_TYPE);
+      recordCalculationFailure(
+        CALCULATOR_TYPE,
+        field?.validationMessage || 'Please check the calculator inputs.',
+      );
+
+      setTimeout(() => { recordingAttempt = false; }, 0);
+    }, true);
+  }
+
+  instrumentNativeValidation('shackle-form');
+
+  window.addEventListener('beforeprint', () => {
+    recordPrintExport(CALCULATOR_TYPE, 'print');
+  });
+
   // Inline shackle data for client-side calculation
   const SHACKLES = [
     { model: 'G-209', type: 'screw-pin', material: 'alloy', wll: 0.5, size: 0.25, pin: 8, weight: 0.05 },
@@ -636,12 +671,18 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
 
   document.getElementById('shackle-form').addEventListener('submit', function(e) {
     e.preventDefault();
+    recordCalculationStart(CALCULATOR_TYPE);
+
+    try {
     
     const load = parseFloat(document.getElementById('load-input').value);
     const type = document.getElementById('type-input').value;
     const material = document.getElementById('material-input').value;
     
-    if (!load || load <= 0) return;
+    if (!load || load <= 0) {
+      recordCalculationFailure(CALCULATOR_TYPE, 'Load must be greater than zero.');
+      return;
+    }
     
     // Filter shackles
     let filtered = SHACKLES;
@@ -653,6 +694,7 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
     const shackle = filtered.find(s => s.wll >= load);
     
     if (!shackle) {
+      recordCalculationFailure(CALCULATOR_TYPE, 'No shackle found for this load. Maximum WLL is 120 tonnes.');
       alert('No shackle found for this load. Maximum WLL is 120 tonnes.');
       return;
     }
@@ -679,12 +721,23 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
     
     document.getElementById('shackle-result').classList.remove('hidden');
     
+    recordCalculationResult(CALCULATOR_TYPE, {
+      loadTonnes: load,
+      model: shackle.model,
+      wllTonnes: shackle.wll,
+      safetyFactor,
+    });
+
     // Track event
     if (typeof gtag !== 'undefined') {
       gtag('event', 'tool_complete', {
         tool_name: 'shackle_size_calculator',
         result_value: shackle.wll
       });
+    }
+    } catch (error) {
+      recordCalculationFailure(CALCULATOR_TYPE, error);
+      throw error;
     }
   });
 
