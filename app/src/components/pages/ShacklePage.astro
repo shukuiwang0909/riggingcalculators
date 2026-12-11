@@ -7,9 +7,14 @@ import ToolShell from '../ToolShell.astro';
 import ShackleCalc from '../ShackleCalc.astro';
 import SectionHead from '../SectionHead.astro';
 
-interface Props { lang: Locale; }
-const { lang } = Astro.props;
+interface Props {
+  lang: Locale;
+  extraFaqs?: { q: string; a: string }[];
+  dateModified?: string;
+}
+const { lang, extraFaqs = [], dateModified = '2026-12-11' } = Astro.props;
 const t = getDict(lang);
+const faqItems = [...t.shackle.faqItems, ...extraFaqs];
 const selfPath = p(lang, TOOL_PATHS.shackle);
 const isZh = lang === 'zh';
 
@@ -62,7 +67,62 @@ const groups = [
   </div>
 </section>
 
-<ToolShell lang={lang} section="faq" faqTitle={t.shackle.faqTitle} faqItems={t.shackle.faqItems} />
+<!-- SELECTION GUIDE -->
+<section id="selection-guide" class="py-16 lg:py-20 border-t border-[#1e1e1e]">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="micro mb-3 flex items-center gap-3"><span class="text-[#f45500]">::</span> {isZh ? '选型指南' : 'SELECTION GUIDE'}</div>
+    <h2 class="display text-3xl text-white mb-3">
+      {isZh ? '如何按载荷、WLL、类型与材质选择卸扣' : 'How to Select a Shackle by Load, WLL, Type & Material'}
+    </h2>
+    <p class="text-sm text-[#5c5c5c] mb-10">
+      {isZh ? '内容更新：' : 'Content updated: '}
+      <time datetime={dateModified}>{isZh ? '2026 年 12 月 11 日' : '11 December 2026'}</time>
+    </p>
+    <div class="space-y-6">
+      <div class="panel p-6">
+        <h3 class="display text-lg text-white mb-2">{isZh ? '1. 实际载荷与吊索角度' : '1. Applied load and sling angle'}</h3>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          {isZh
+            ? '先确定卸扣连接处承受的最大张力，而不是只看货物总重。多肢吊索相对水平面的夹角越小，单肢张力越大：T =（总载荷 ÷ 肢数）÷ sin(θ)。10 吨载荷、双肢 45° 吊装时，每肢张力达 7.07 吨，远高于 5 吨垂直分载，应按受力最大的一肢选型。'
+            : 'Start with the maximum tension at the shackle connection, not just the total weight. For a multi-leg sling, leg tension rises as the angle from horizontal decreases: T = (load ÷ legs) ÷ sin(θ). A 10 t load on two legs at 45° puts 7.07 t on each leg—well above the 5 t vertical share. Size the shackle for the highest-tension leg.'}
+        </p>
+      </div>
+      <div class="panel p-6">
+        <h3 class="display text-lg text-white mb-2">{isZh ? '2. 额定工作载荷（WLL）与余量' : '2. Working Load Limit (WLL) and margin'}</h3>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          {isZh
+            ? '选用锻压 WLL 标记不低于该最大张力的卸扣。5:1 设计系数已包含在出厂 WLL 中，切勿再除以 5。若载荷达到 WLL 的 90% 以上，或存在冲击、动载，应选大一级规格。'
+            : 'Choose a shackle whose forged WLL rating is at least equal to that maximum tension. The 5:1 design factor is already built into published WLL—do not divide the rating by five again. If the load exceeds 90% of the WLL, or for shock or dynamic loading, step up one size.'}
+        </p>
+      </div>
+      <div class="panel p-6">
+        <h3 class="display text-lg text-white mb-2">{isZh ? '3. 卸扣类型、销轴与配合' : '3. Shackle type, pin and fit'}</h3>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          {isZh
+            ? '多肢吊索、吊钩或偏心受力应选弓形卸扣，并按侧载折减（偏离中心线 45° 时为 70% WLL，90° 时为 50%）。临时且频繁检查的连接用螺丝销（G-209/S-209）；长期安装或振动场合选带螺母和开口销的螺栓销（G-2130）。同时核对销轴直径与弓口尺寸是否适配吊索眼或吊钩。'
+            : 'Use a bow (anchor) shackle for multi-leg slings, hooks, or any off-axis pull, and apply side-load reductions (70% WLL at 45°, 50% at 90°). Pick a screw pin (G-209/S-209) for temporary, frequently checked connections; choose a bolt type with nut and cotter (G-2130) for long-term rigs or vibration. Verify pin diameter and bow clearance against the sling eye or hook.'}
+        </p>
+      </div>
+      <div class="panel p-6">
+        <h3 class="display text-lg text-white mb-2">{isZh ? '4. 材质：合金钢与碳钢' : '4. Material: alloy vs carbon steel'}</h3>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          {isZh
+            ? '锻造合金钢（G-209、G-2130）覆盖 0.5–120 吨 WLL，适合关键吊装、大载荷及恶劣工况；锻造碳钢（S-209）成本更低，适用于 0.5–17 吨范围内的普通非关键吊装。严禁使用无标记或现场改制过的卸扣。'
+            : 'Forged alloy steel (G-209 and G-2130) covers 0.5–120 t WLL and suits critical lifts, heavy loads, and harsh sites. Forged carbon steel (S-209) is a lower-cost option for general, non-critical rigging within its 0.5–17 t range. Never use unmarked or field-modified shackles.'}
+        </p>
+      </div>
+    </div>
+    <div class="mt-8 panel p-6 text-sm text-[#9d9d9d] leading-relaxed">
+      {isZh ? (
+        <p>在<a href={p(lang, '/')} class="text-[#f27e40] hover:underline">首页</a>查看更多免费工具：用<a href={p(lang, TOOL_PATHS.sling)} class="text-[#f27e40] hover:underline">吊装角度计算器</a>计算每肢张力，用<a href={p(lang, TOOL_PATHS.rope)} class="text-[#f27e40] hover:underline">钢丝绳载荷计算器</a>核对绳径 WLL，或用<a href={p(lang, TOOL_PATHS.crane)} class="text-[#f27e40] hover:underline">吊车负荷计算器</a>校核作业半径与起重力矩。</p>
+      ) : (
+        <p>Complete the rest of your lift check from the <a href={p(lang, '/')} class="text-[#f27e40] hover:underline">Rigging Calculators homepage</a>: calculate leg tension with the <a href={p(lang, TOOL_PATHS.sling)} class="text-[#f27e40] hover:underline">Sling Angle Calculator</a>, verify rope WLL with the <a href={p(lang, TOOL_PATHS.rope)} class="text-[#f27e40] hover:underline">Wire Rope Capacity Calculator</a>, or check working radius and load moment with the <a href={p(lang, TOOL_PATHS.crane)} class="text-[#f27e40] hover:underline">Crane Load Calculator</a>.</p>
+      )}
+    </div>
+  </div>
+</section>
+
+<ToolShell lang={lang} section="faq" faqTitle={t.shackle.faqTitle} faqItems={faqItems} />
 <ToolShell lang={lang} section="related" exclude={selfPath} />
 
 <section class="py-12 border-t border-[#1e1e1e] no-print">

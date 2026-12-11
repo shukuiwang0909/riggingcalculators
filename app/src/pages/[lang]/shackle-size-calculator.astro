@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ShacklePage from '../../components/pages/ShacklePage.astro';
-import { LOCALES, type Locale } from '../../config';
+import { LOCALES, SITE, htmlLang, type Locale } from '../../config';
 import { getDict } from '../../i18n/ui';
 import { p, TOOL_PATHS } from '../../i18n/paths';
 import { softwareApp, faqPage, breadcrumb, howTo } from '../../lib/jsonld';
@@ -25,10 +25,42 @@ const meta = {
   },
 } as const;
 
+const DATE_MODIFIED = '2026-12-11';
+const isZh = lang === 'zh';
+const selectionFaqs = isZh ? [
+  {
+    q: '多肢吊索吊装时，卸扣应按总载荷还是单肢张力选型？',
+    a: '应按受力最大单肢的实际张力选型，而非简单按总载荷除以肢数。吊索与水平面夹角越小，单肢张力越大（T = 总载荷 ÷ 肢数 ÷ sin θ）。请先用吊装角度计算器算出每肢张力，再选 WLL 不低于该张力的卸扣。',
+  },
+  {
+    q: '卸扣的公称规格就是销轴直径吗？',
+    a: '不是。公称规格（如 3/4"）指弓背处的本体公称直径，销轴直径通常更大。例如 3/4" Crosby G-209 的销轴直径为 20 mm，弓内宽度约 32 mm。采购前请核对销轴直径和弓口尺寸是否与吊索眼或吊钩匹配。',
+  },
+] : [
+  {
+    q: 'Should I size a shackle by total load or per-leg sling tension?',
+    a: 'Size it by the tension in the most heavily loaded leg, not by dividing total load equally. Tension rises as the sling angle from horizontal decreases (T = load ÷ legs ÷ sin θ). Use the Sling Angle Calculator to find per-leg tension, then choose a shackle with WLL at or above that tension.',
+  },
+  {
+    q: 'Is nominal shackle size the same as pin diameter?',
+    a: 'No. Nominal size (e.g. 3/4") refers to the nominal bow body diameter, and the pin is larger. A 3/4" Crosby G-209 has a 20 mm pin diameter and about 32 mm inside bow width. Check pin diameter and bow clearance against your sling eye or hook before ordering.',
+  },
+];
+
 const jsonLd = [
   softwareApp(t.shackle.title, meta[lang].description, path, lang),
   howTo(t.shackle.title, t.shackle.howToSteps, path, t.shackle.title),
-  faqPage(t.shackle.faqItems),
+  faqPage([...t.shackle.faqItems, ...selectionFaqs]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: meta[lang].title,
+    description: meta[lang].description,
+    url: `${SITE.url}${path}`,
+    dateModified: DATE_MODIFIED,
+    inLanguage: htmlLang(lang),
+    isPartOf: { '@id': `${SITE.url}/#website` },
+  },
   breadcrumb([
     { name: t.nav.home, path: p(lang, '/') },
     { name: t.shackle.title, path },
@@ -37,5 +69,5 @@ const jsonLd = [
 ---
 
 <Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
-  <ShacklePage lang={lang} />
+  <ShacklePage lang={lang} extraFaqs={selectionFaqs} dateModified={DATE_MODIFIED} />
 </Base>
