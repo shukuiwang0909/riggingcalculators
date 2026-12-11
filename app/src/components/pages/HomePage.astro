@@ -12,6 +12,51 @@ interface Props { lang: Locale; }
 const { lang } = Astro.props;
 const t = getDict(lang);
 
+const content = {
+  en: {
+    intro: 'Rigging Calculators provides five free tools for shackle sizing, sling angle tension, wire rope capacity, chain sling WLL and crane load moment. Built for riggers, site engineers and procurement teams, these calculators use ASME B30.9, B30.26, ISO 2408 and EN 818-2 data for preliminary checks; always verify final rigging with manufacturer charts and a qualified rigger.',
+    factsTitle: 'Free reference tools, standards basis and limits',
+    facts: [
+      'All five calculators and specification charts are free to use with no account or signup required.',
+      'They are intended for riggers, site engineers and procurement teams checking loads during planning and quoting.',
+      'Published tables follow ASME B30.9 and B30.26, ISO 2408 wire rope data, EN 818-2 chain data and ASME B30.5 load-moment principles.',
+    ],
+    limitsTitle: 'Limitations',
+    limits: 'Results are preliminary reference values for straight, concentric static loads. Side loading, shock loading, termination efficiency, temperature and wear can reduce real capacity; manufacturer load charts and qualified rigger judgment always take precedence.',
+    workflowTitle: 'Related calculator checks',
+    workflowBefore: 'Size the connection with the',
+    shackleLink: 'Shackle Size Calculator',
+    workflowMid1: ', check multi-leg leg tension with the',
+    slingLink: 'Sling Angle Calculator',
+    workflowMid2: ', and confirm rope WLL with the',
+    ropeLink: 'Wire Rope Capacity Calculator',
+    workflowAfter: 'before finalizing a lift plan.',
+    updatedLabel: 'Content last reviewed',
+    updated: '2026-12-11',
+  },
+  zh: {
+    intro: 'Rigging Calculators 提供卸扣选型、吊索角度张力、钢丝绳载荷、链条吊索 WLL 与吊车力矩五项免费工具，供起重工、驻地工程师与采购团队进行初步校核。工具参考 ASME B30.9、B30.26、ISO 2408 与 EN 818-2 公开数据，最终吊装方案请务必以制造商载荷表和合格起重人员的复核为准。',
+    factsTitle: '免费参考工具、标准依据与使用限制',
+    facts: [
+      '全部五个计算器与规格参数表均可免费使用，无需注册或创建账号。',
+      '适用于现场起重工、驻地工程师和采购团队在方案规划与询价阶段进行载荷校核。',
+      '表格数据参考 ASME B30.9、B30.26、ISO 2408 钢丝绳数据、EN 818-2 链条数据及 ASME B30.5 起重力矩原理。',
+    ],
+    limitsTitle: '使用限制',
+    limits: '计算结果仅适用于直线、对中静态载荷的初步参考。侧向受力、冲击载荷、绳端接头效率、高温与磨损均可能降低实际承载能力；最终方案请以制造商载荷表和合格起重人员的判断为准。',
+    workflowTitle: '配套计算器校核',
+    workflowBefore: '先用',
+    shackleLink: '卸扣选型计算器',
+    workflowMid1: '确定连接件规格，再用',
+    slingLink: '吊装角度计算器',
+    workflowMid2: '校核多肢吊索张力，并用',
+    ropeLink: '钢丝绳载荷计算器',
+    workflowAfter: '确认钢丝绳 WLL，然后制定最终吊装方案。',
+    updatedLabel: '内容最近复核日期',
+    updated: '2026-12-11',
+  },
+}[lang];
+
 const tools = [
   { href: p(lang, TOOL_PATHS.shackle), no: '01', ...t.tools.shackle },
   { href: p(lang, TOOL_PATHS.sling), no: '02', ...t.tools.sling },
@@ -39,7 +84,7 @@ const rope619 = WIRE_ROPES.filter((r) => r.construction === '6x19');
           <span class="text-[#f45500]">{t.hero.titleB}</span><br />
           <span class="text-muted text-3xl sm:text-4xl lg:text-5xl font-medium">{t.hero.titleC}</span>
         </h1>
-        <p class="text-lg text-muted mb-10 leading-relaxed max-w-xl">{t.hero.sub}</p>
+        <p class="text-lg text-muted mb-10 leading-relaxed max-w-xl">{content.intro}</p>
         <div class="flex flex-wrap gap-4 no-print">
           <a href="#calculator" class="btn-safety">{t.hero.cta1}</a>
           <a href="#tools" class="btn-ghost">{t.hero.cta2}</a>
@@ -82,6 +127,36 @@ const rope619 = WIRE_ROPES.filter((r) => r.construction === '6x19');
           <div class="micro mt-8 !text-[#f45500]">{t.tools.go} →</div>
         </a>
       ))}
+    </div>
+    <div class="mt-10 panel p-6 lg:p-8 reveal">
+      <div class="grid lg:grid-cols-2 gap-8">
+        <div>
+          <h3 class="display text-xl text-heading mb-4">{content.factsTitle}</h3>
+          <ul class="space-y-2 text-sm text-muted leading-relaxed list-disc pl-5">
+            {content.facts.map((fact) => <li>{fact}</li>)}
+          </ul>
+          <p class="text-sm text-muted leading-relaxed mt-4">
+            <strong class="text-heading">{content.limitsTitle}: </strong>{content.limits}
+          </p>
+        </div>
+        <div class="flex flex-col justify-between gap-6">
+          <div>
+            <h3 class="micro mb-3 !text-[#f45500]">{content.workflowTitle}</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              {content.workflowBefore}{' '}
+              <a href={p(lang, TOOL_PATHS.shackle)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40]">{content.shackleLink}</a>
+              {content.workflowMid1}{' '}
+              <a href={p(lang, TOOL_PATHS.sling)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40]">{content.slingLink}</a>
+              {content.workflowMid2}{' '}
+              <a href={p(lang, TOOL_PATHS.rope)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40]">{content.ropeLink}</a>
+              {content.workflowAfter}
+            </p>
+          </div>
+          <p class="text-xs text-faint border-t border-soft pt-4">
+            {content.updatedLabel}: <time datetime={content.updated}>{content.updated}</time>
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
