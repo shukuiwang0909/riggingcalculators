@@ -633,7 +633,42 @@ const tensionFactors = [
 </div>
 
 <!-- Calculator Script -->
-<script is:inline>
+<script>
+  import {
+    recordCalculationFailure,
+    recordCalculationResult,
+    recordCalculationStart,
+    recordPrintExport,
+  } from '../lib/analytics';
+
+  const CALCULATOR_TYPE = 'sling_angle_calculator';
+
+  function instrumentNativeValidation(formId: string) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let recordingAttempt = false;
+    form.addEventListener('invalid', (event) => {
+      if (recordingAttempt) return;
+      recordingAttempt = true;
+
+      const field = event.target as HTMLInputElement | HTMLSelectElement | null;
+      recordCalculationStart(CALCULATOR_TYPE);
+      recordCalculationFailure(
+        CALCULATOR_TYPE,
+        field?.validationMessage || 'Please check the calculator inputs.',
+      );
+
+      setTimeout(() => { recordingAttempt = false; }, 0);
+    }, true);
+  }
+
+  instrumentNativeValidation('sling-form');
+
+  window.addEventListener('beforeprint', () => {
+    recordPrintExport(CALCULATOR_TYPE, 'print');
+  });
+
   // Chain sling WLL table (Grade 80, single leg vertical, tonnes)
   const CHAIN_WLL = [
     { dia: '6mm', wll: 1.12 },
@@ -655,13 +690,19 @@ const tensionFactors = [
 
   document.getElementById('sling-form').addEventListener('submit', function(e) {
     e.preventDefault();
+    recordCalculationStart(CALCULATOR_TYPE);
+
+    try {
     
     const totalLoad = parseFloat(document.getElementById('load-input').value);
     const legs = parseInt(document.getElementById('legs-input').value, 10);
     const angle = parseFloat(document.getElementById('angle-input').value);
     const slingType = document.getElementById('sling-type-input').value;
     
-    if (!totalLoad || totalLoad <= 0) return;
+    if (!totalLoad || totalLoad <= 0) {
+      recordCalculationFailure(CALCULATOR_TYPE, 'Total load must be greater than zero.');
+      return;
+    }
     
     // Core math: tensionFactor = 1/sin(angle), loadPerLeg = (totalLoad/legs) × tensionFactor
     const rad = angle * Math.PI / 180;
@@ -710,6 +751,16 @@ const tensionFactors = [
     
     document.getElementById('sling-result').classList.remove('hidden');
     
+    recordCalculationResult(CALCULATOR_TYPE, {
+      totalLoadTonnes: totalLoad,
+      legs,
+      angleDegrees: angle,
+      slingType,
+      tensionPerLegTonnes: loadPerLeg,
+      tensionFactor,
+      recommendedChain: chain?.dia ?? null,
+    });
+
     // Track event
     if (typeof gtag !== 'undefined') {
       gtag('event', 'tool_complete', {
@@ -719,6 +770,10 @@ const tensionFactors = [
         angle: angle,
         sling_type: slingType
       });
+    }
+    } catch (error) {
+      recordCalculationFailure(CALCULATOR_TYPE, error);
+      throw error;
     }
   });
 

@@ -379,6 +379,41 @@ const breadcrumbItems = [
 </footer>
 
 <script>
+  import {
+    recordCalculationFailure,
+    recordCalculationResult,
+    recordCalculationStart,
+    recordPrintExport,
+  } from '../lib/analytics';
+
+  const CALCULATOR_TYPE = 'crane_load_calculator';
+
+  function instrumentNativeValidation(formId: string) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    let recordingAttempt = false;
+    form.addEventListener('invalid', (event) => {
+      if (recordingAttempt) return;
+      recordingAttempt = true;
+
+      const field = event.target as HTMLInputElement | HTMLSelectElement | null;
+      recordCalculationStart(CALCULATOR_TYPE);
+      recordCalculationFailure(
+        CALCULATOR_TYPE,
+        field?.validationMessage || 'Please check the calculator inputs.',
+      );
+
+      setTimeout(() => { recordingAttempt = false; }, 0);
+    }, true);
+  }
+
+  instrumentNativeValidation('crane-form');
+
+  window.addEventListener('beforeprint', () => {
+    recordPrintExport(CALCULATOR_TYPE, 'print');
+  });
+
   // Toggle angle/radius input
   document.querySelectorAll('input[name="input-method"]').forEach(radio => {
     radio.addEventListener('change', function() {
@@ -392,17 +427,24 @@ const breadcrumbItems = [
 
   document.getElementById('crane-form').addEventListener('submit', function(e) {
     e.preventDefault();
+    recordCalculationStart(CALCULATOR_TYPE);
+
+    try {
 
     const load = parseFloat(document.getElementById('load-input').value);
     const boom = parseFloat(document.getElementById('boom-input').value);
     const method = document.querySelector('input[name="input-method"]:checked').value;
 
-    if (!load || !boom || load <= 0 || boom <= 0) return;
+    if (!load || !boom || load <= 0 || boom <= 0) {
+      recordCalculationFailure(CALCULATOR_TYPE, 'Load weight and boom length must be greater than zero.');
+      return;
+    }
 
     let radius, angle;
     if (method === 'angle') {
       angle = parseFloat(document.getElementById('angle-input').value);
       if (!angle || angle <= 0 || angle > 90) {
+        recordCalculationFailure(CALCULATOR_TYPE, 'Please enter a valid boom angle (1-90 degrees).');
         alert('Please enter a valid boom angle (1-90 degrees).');
         return;
       }
@@ -411,7 +453,9 @@ const breadcrumbItems = [
     } else {
       radius = parseFloat(document.getElementById('radius-input').value);
       if (!radius || radius <= 0 || radius > boom) {
-        alert('Radius must be between 1 and boom length (' + boom + 'm).');
+        const reason = 'Radius must be between 1 and boom length (' + boom + 'm).';
+        recordCalculationFailure(CALCULATOR_TYPE, reason);
+        alert(reason);
         return;
       }
       angle = Math.acos(radius / boom) * 180 / Math.PI;
@@ -448,11 +492,25 @@ const breadcrumbItems = [
 
     document.getElementById('crane-result').classList.remove('hidden');
 
+    recordCalculationResult(CALCULATOR_TYPE, {
+      loadTonnes: load,
+      boomLengthMeters: boom,
+      inputMethod: method,
+      workingRadiusMeters: radius,
+      loadMomentTonneMeters: moment,
+      estimatedCapacityTonnes: capacity,
+      utilizationPercent: utilization,
+    });
+
     if (typeof gtag !== 'undefined') {
       gtag('event', 'tool_complete', {
         tool_name: 'crane_load_calculator',
         result_value: utilization.toFixed(0)
       });
+    }
+    } catch (error) {
+      recordCalculationFailure(CALCULATOR_TYPE, error);
+      throw error;
     }
   });
 
