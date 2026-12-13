@@ -11,7 +11,10 @@
     {
       "binding": "DB",
       "database_name": "riggingcalculators-events",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Preview deployments need the same binding spelled out, or the Pages
+      // build refuses the branch before it can compile the site.
+      "preview_database_id": "00000000-0000-0000-0000-000000000000"
     }
   ]
 }

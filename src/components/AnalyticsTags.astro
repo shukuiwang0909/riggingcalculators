@@ -8,63 +8,57 @@
  * and then reports one page_view through src/lib/events.ts.
  *
  * Every address below is one of the vendors' documented loaders; Plausible's
- * source is read verbatim from the settings and never written here.
+ * source is read verbatim from the settings and never written here. The
+ * bootstrap of each vendor is ordinary code, never script text.
  */
 ---
 <script>
   import { siteConfig } from "../lib/site-config";
   import { analyticsTagsEnabled, trackPageView } from "../lib/events";
 
-  type AnalyticsWindow = Window & {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-    clarity?: ((...args: unknown[]) => void) & { q?: unknown[][] };
-  };
-
   const TAG_MARKER = "data-shipsite-analytics";
 
   /** Append one vendor loader to the document head. */
-  function addTag(src: string, attributes?: Record<string, string>): void {
+  function addTag(src, attributes) {
     if (!src || !document.head) return;
     const element = document.createElement("script");
     element.async = true;
     element.src = src;
     element.setAttribute(TAG_MARKER, "true");
     if (attributes) {
-      for (const [key, value] of Object.entries(attributes)) {
-        element.setAttribute(key, value);
-      }
+      Object.keys(attributes).forEach(function (key) {
+        element.setAttribute(key, attributes[key]);
+      });
     }
     document.head.appendChild(element);
   }
 
-  function installAnalyticsTags(): void {
+  function installAnalyticsTags() {
     const tags = siteConfig && siteConfig.analyticsTags;
     if (!tags) return;
     if (document.querySelector("script[" + TAG_MARKER + "]")) return;
 
-    const win = window as AnalyticsWindow;
+    const win = window;
 
     if (tags.ga4) {
       win.dataLayer = win.dataLayer || [];
       const dataLayer = win.dataLayer;
-      const gtag = function (...args: unknown[]): void {
-        dataLayer.push(args);
+      win.gtag = function () {
+        dataLayer.push(arguments);
       };
-      win.gtag = gtag;
-      gtag("js", new Date());
-      gtag("config", tags.ga4);
+      win.gtag("js", new Date());
+      win.gtag("config", tags.ga4);
       addTag("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(tags.ga4));
     }
 
     if (tags.clarity) {
       if (!win.clarity) {
-        const queue: unknown[][] = [];
-        const clarity = function (...args: unknown[]): void {
-          queue.push(args);
+        const queue = [];
+        const clarity = function () {
+          queue.push(arguments);
         };
-        (clarity as unknown as { q: unknown[][] }).q = queue;
-        win.clarity = clarity as unknown as NonNullable<AnalyticsWindow["clarity"]>;
+        clarity.q = queue;
+        win.clarity = clarity;
       }
       addTag("https://www.clarity.ms/tag/" + encodeURIComponent(tags.clarity));
     }
@@ -82,13 +76,13 @@
     }
 
     if (tags.plausible && tags.plausible.src) {
-      const attributes: Record<string, string> = {};
+      const attributes = {};
       if (tags.plausible.domain) attributes["data-domain"] = tags.plausible.domain;
       addTag(tags.plausible.src, attributes);
     }
   }
 
-  function boot(): void {
+  function boot() {
     try {
       if (analyticsTagsEnabled()) installAnalyticsTags();
       trackPageView(window.location.pathname);
