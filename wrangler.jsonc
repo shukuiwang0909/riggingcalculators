@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "riggingcalculators",
+  "compatibility_date": "2025-01-15",
+  "pages_build_output_dir": "./dist",
+  // The site's own measurement sink (functions/api/_site/events.ts) stores
+  // every event in this D1 database, bound as DB for preview and production.
+  // The placeholder id is resolved by the deploy agent to the real database
+  // named "riggingcalculators-events" in the owner's account.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "riggingcalculators-events",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}
