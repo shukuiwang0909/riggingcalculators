@@ -1,4 +1,6 @@
 ---
+import { ANALYTICS_DOMAIN, ANALYTICS_ENABLED, ANALYTICS_SCRIPT_SRC } from "../lib/site-settings";
+
 export interface Props {
   title: string;
   description: string;
@@ -83,6 +85,10 @@ const currentPath = Astro.url.pathname;
     gtag('js', new Date());
     gtag('config', GA_ID);
   </script>
+  <!-- Analytics (static, opt-in: rendered only when PUBLIC_ANALYTICS_DOMAIN is set) -->
+  {ANALYTICS_ENABLED && (
+    <script is:inline defer data-domain={ANALYTICS_DOMAIN} src={ANALYTICS_SCRIPT_SRC}></script>
+  )}
   {schemas.length > 0 && (
     <script type="application/ld+json" set:html={JSON.stringify(schemas)} />
   )}
