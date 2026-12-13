@@ -1,4 +1,6 @@
 ---
+import AnalyticsTags from "../components/AnalyticsTags.astro";
+
 export interface Props {
   title: string;
   description: string;
@@ -83,6 +85,8 @@ const currentPath = Astro.url.pathname;
     gtag('js', new Date());
     gtag('config', GA_ID);
   </script>
+  <!-- Analytics (production builds only; see src/components/AnalyticsTags.astro) -->
+  <AnalyticsTags />
   {schemas.length > 0 && (
     <script type="application/ld+json" set:html={JSON.stringify(schemas)} />
   )}
