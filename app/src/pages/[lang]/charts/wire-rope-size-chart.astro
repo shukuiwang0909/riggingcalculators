@@ -17,8 +17,8 @@ const path = p(lang, CHART_PATHS.wire);
 
 const meta = {
   en: {
-    title: 'Wire Rope Size Chart — Breaking Load & Weight (6×19 / 6×36 / 6×7)',
-    description: 'Minimum breaking loads and weights for 6×19 IWRC, 6×36 IWRC and 6×7 FC wire rope, 1960 N/mm² (EIPS) grade per ISO 2408.',
+    title: 'Wire Rope Sizes Chart — Steel Wire Rope Sizes, Breaking Load & Weight (6×19 / 6×36 / 6×7)',
+    description: 'Standard wire rope sizes and steel wire rope sizes by nominal diameter and construction (6×7, 6×19, 6×36), with minimum breaking load and weight per metre for 1960 N/mm² (EIPS) rope per ISO 2408. WLL = breaking load ÷ safety factor.',
   },
   zh: {
     title: '钢丝绳规格表 — 破断拉力与重量（6×19 / 6×36 / 6×7）',
@@ -26,9 +26,17 @@ const meta = {
   },
 } as const;
 
+// English-only FAQ: rendered in the component and emitted in the same JSON-LD array.
+const extraFaqEn = {
+  q: 'What are the standard wire rope sizes?',
+  a: 'Standard wire rope sizes are the nominal diameters tabulated for each construction: 6×7 FC from 4 mm to 16 mm, 6×19 IWRC from 6 mm to 40 mm, and 6×36 IWRC from 8 mm to 40 mm in this chart — 2 mm steps up to 28 mm, then 32, 36 and 40 mm. Diameter sets the steel cross-section and therefore the minimum breaking load (a 12 mm 6×19 IWRC rope breaks at 9.3 t, a 24 mm at 36.6 t); construction only adjusts flexibility and fatigue life at that diameter. Choose the smallest standard size whose breaking load ÷ safety factor still covers your load.',
+};
+
+const faqItems = lang === 'en' ? [...t.rope.faqItems, extraFaqEn] : t.rope.faqItems;
+
 const jsonLd = [
   collectionPage(tp.title, meta[lang].description, path, lang),
-  faqPage(t.rope.faqItems),
+  faqPage(faqItems),
   breadcrumb([
     { name: t.nav.home, path: p(lang, '/') },
     { name: t.nav.charts, path: `${p(lang, '/')}#charts` },
@@ -38,5 +46,5 @@ const jsonLd = [
 ---
 
 <Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
-  <WireChartPage lang={lang} />
+  <WireChartPage lang={lang} faqItems={faqItems} />
 </Base>

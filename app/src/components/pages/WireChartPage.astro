@@ -6,10 +6,20 @@ import type { Locale } from '../../config';
 import ChartHead from '../ChartHead.astro';
 import ToolShell from '../ToolShell.astro';
 
-interface Props { lang: Locale; }
-const { lang } = Astro.props;
+interface Props {
+  lang: Locale;
+  faqItems?: { q: string; a: string }[];
+}
+const { lang, faqItems } = Astro.props;
 const t = getDict(lang);
 const tp = t.chartPages.wire;
+const faq = faqItems ?? t.rope.faqItems;
+
+// English-only SEO copy. The zh render keeps the original dictionary strings.
+const isEn = lang === 'en';
+const h1 = isEn
+  ? 'Wire Rope Sizes Chart — Steel Wire Rope Sizes, Breaking Load & Weight (6×19 / 6×36 / 6×7)'
+  : tp.title;
 
 const constructions = [
   { key: '6x19' as const, name: '6×19 IWRC', desc: t.rope.c1d },
@@ -18,10 +28,21 @@ const constructions = [
 ];
 ---
 
-<ChartHead lang={lang} kicker={tp.kicker} title={tp.title} sub={tp.sub} note={tp.note} />
+<ChartHead lang={lang} kicker={tp.kicker} title={h1} sub={tp.sub} note={tp.note} />
 
 <section class="py-16 lg:py-20">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    {isEn && (
+      <div class="panel p-6 lg:p-8 reveal">
+        <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed">
+          Wire rope sizes are always given as two things together: the <strong class="text-[#1a1a1a]">nominal diameter</strong> (mm for ISO 2408 rope, or inches for imperial stock) and the <strong class="text-[#1a1a1a]">construction</strong> — 6×7 (six strands of seven wires over a fibre core), 6×19 (six strands of nineteen wires over an IWRC) or 6×36 (six strands of thirty-six wires over an IWRC). Diameter sets the steel cross-section, so the minimum breaking load rises roughly with the square of the diameter, while construction only adjusts flexibility and fatigue life at that diameter: a 16 mm 6×19 IWRC rope breaks at 16.4 t, the more flexible 16 mm 6×36 IWRC at 15.2 t, and a 12 mm 6×19 IWRC at 9.3 t. The working load limit of any steel wire rope size is then the tabulated breaking load ÷ the safety factor — 5:1 minimum for general lifting per ASME B30.9.
+        </p>
+        <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-4">
+          Sizing the connection at the end of the rope? See the <a href="/en/crosby/g-209/" class="text-[#f45500] underline">Crosby G-209 screw pin anchor shackle sizes and WLL table</a>. Rigging with slings instead? Use the <a href="/en/charts/sling-capacity-chart/" class="text-[#f45500] underline">webbing, chain and wire rope sling capacity chart</a> for straight, choker and basket capacities.
+        </p>
+      </div>
+    )}
+
     <div class="grid lg:grid-cols-3 gap-6">
       {constructions.map((c, ci) => (
         <div class="panel overflow-hidden reveal" style={`transition-delay: ${ci * 60}ms`}>
@@ -52,5 +73,5 @@ const constructions = [
   </div>
 </section>
 
-<ToolShell lang={lang} section="faq" faqTitle={tp.faqTitle} faqItems={t.rope.faqItems} />
+<ToolShell lang={lang} section="faq" faqTitle={tp.faqTitle} faqItems={faq} />
 <ToolShell lang={lang} section="cta" />

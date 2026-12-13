@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { LOCALES, type Locale } from '../../../config';
 import { getDict } from '../../../i18n/ui';
-import { p, TOOL_PATHS } from '../../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS } from '../../../i18n/paths';
 import { article, faqPage, breadcrumb } from '../../../lib/jsonld';
 
 export function getStaticPaths() {
@@ -135,6 +135,15 @@ const jsonLd = [
           </table>
         </div>
         <p class="text-xs text-[#5c5c5c] mt-3">{isZh ? '参考值，以钢丝绳厂商产品检测书为准，使用前核实。' : 'Reference values. Verify against rope manufacturer test certificate before use.'}</p>
+        {!isZh && (
+          <p class="text-[#9d9d9d] leading-relaxed mt-4">
+            Want the full table before you calculate? The{' '}
+            <a href={p(lang, CHART_PATHS.wire)} class="text-[#f27e40] underline decoration-[#f45500] underline-offset-4 hover:text-[#f45500] transition-colors">
+              wire rope sizes chart
+            </a>{' '}
+            lists every steel wire rope size from 6 mm to 38 mm in 6×19, 6×36 and 6×7 construction, with breaking load, WLL and weight per metre.
+          </p>
+        )}
       </section>
 
       <section>

@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import SlingPage from '../../components/pages/SlingPage.astro';
 import { LOCALES, type Locale } from '../../config';
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS } from '../../i18n/paths';
 import { softwareApp, faqPage, breadcrumb, howTo } from '../../lib/jsonld';
 
 export function getStaticPaths() {
@@ -38,4 +38,18 @@ const jsonLd = [
 
 <Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
   <SlingPage lang={lang} />
+  {lang === 'en' && (
+    <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
+      <div class="panel border border-[#f45500]/30 p-6 text-center">
+        <div class="micro !text-[#f27e40] mb-2">SIZE REFERENCE</div>
+        <p class="text-sm text-muted leading-relaxed">
+          Once you know the leg tension, check the{' '}
+          <a href={p(lang, CHART_PATHS.sling)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            webbing slings chart
+          </a>{' '}
+          for straight, choker and basket WLL by sling width and colour code before you derate for the hitch you plan to use.
+        </p>
+      </div>
+    </section>
+  )}
 </Base>

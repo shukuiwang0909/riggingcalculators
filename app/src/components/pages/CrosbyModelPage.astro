@@ -15,9 +15,27 @@ const info = t.crosby[modelKey];
 const rows = SHACKLES.filter((s) => s.model === model);
 const wllMin = Math.min(...rows.map((r) => r.wll));
 const wllMax = Math.max(...rows.map((r) => r.wll));
+
+// English G209 copy only — every other model and the zh locale render exactly
+// as before (generic heading and the shared shackle FAQ list).
+const isG209En = lang === 'en' && model === 'G-209';
+const heading = isG209En ? 'Crosby shackle G209 — Alloy Screw Pin Anchor' : info.name;
+const faqItems = isG209En
+  ? [
+      ...t.shackle.faqItems,
+      {
+        q: 'What is the difference between the Crosby shackle G209 and G2130?',
+        a: 'Both are alloy anchor shackles with the same 0.5–120 t working load limit range and the same pin sizes. The Crosby shackle G209 uses a screw pin threaded into the bow by hand, while the G2130 is a bolt-type shackle secured with a bolt, nut and cotter pin, so it cannot work loose under vibration or repeated load changes. Choose the G209 where the pin can be fully seated and re-checked, and the G2130 for long-term or vibrating lifts. Neither may be side loaded — keep the load in line with the bow and pin.',
+      },
+      {
+        q: 'How much does a Crosby G209 shackle weigh?',
+        a: 'Unit weight runs from 0.05 kg for the 1/4" (0.5 t) Crosby shackle G209 up to 70 kg for the 4" (120 t) size — for example 0.28 kg at 1/2" (2 t), 1.5 kg at 1" (8.5 t), 9.8 kg at 2" (27 t) and 29 kg at 3" (55 t). The weight column above lists the exact figure for every size; add the pin weight when you are working out the tare load on a sling assembly or crane.',
+      },
+    ]
+  : t.shackle.faqItems;
 ---
 
-<ChartHead lang={lang} kicker={t.crosby.kicker} title={info.name} sub={info.desc} crumb={t.nav.models} crumbHref={`${p(lang, '/')}#models`} />
+<ChartHead lang={lang} kicker={t.crosby.kicker} title={heading} sub={info.desc} crumb={t.nav.models} crumbHref={`${p(lang, '/')}#models`} />
 
 <section class="py-16 lg:py-20">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -37,6 +55,21 @@ const wllMax = Math.max(...rows.map((r) => r.wll));
         <div class="micro mt-2">ASME</div>
       </div>
     </div>
+
+    {isG209En && (
+      <div class="panel p-6 reveal max-w-3xl space-y-4">
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          The Crosby shackle G209 is the alloy screw pin anchor shackle, rated from {wllMin} t to {wllMax} t working load limit across {rows.length} standard sizes. Size is designated by the nominal shackle size — the bow size in inches, from 1/4" to 4" — together with the matching pin diameter in millimetres (8 mm to 104 mm). Ordering a size therefore fixes both the pin and the WLL: 1/2" with a 14 mm pin is good for 2 t, 1" with a 26 mm pin for 8.5 t, and 2" with a 52 mm pin for 27 t.
+        </p>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          Sizing the sling or rope that feeds the shackle? Use the{' '}
+          <a href={p(lang, '/charts/wire-rope-size-chart/')} class="text-[#f45500] underline">wire rope size chart for diameters, 6x19 / 6x36 / 6x7 constructions and breaking loads</a>{' '}
+          and the{' '}
+          <a href={p(lang, '/charts/sling-capacity-chart/')} class="text-[#f45500] underline">webbing sling capacity chart for straight, choker and basket WLL</a>{' '}
+          before you match hardware to the load.
+        </p>
+      </div>
+    )}
 
     <!-- SIDE LOAD NOTE -->
     <div class="panel p-6 reveal border-l-2 !border-l-[#f45500] max-w-3xl">
@@ -80,5 +113,5 @@ const wllMax = Math.max(...rows.map((r) => r.wll));
   </div>
 </section>
 
-<ToolShell lang={lang} section="faq" faqTitle={t.crosby.faqTitle} faqItems={t.shackle.faqItems} />
+<ToolShell lang={lang} section="faq" faqTitle={t.crosby.faqTitle} faqItems={faqItems} />
 <ToolShell lang={lang} section="cta" />
