@@ -70,4 +70,18 @@ const jsonLd = [
 
 <Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
   <ShacklePage lang={lang} extraFaqs={selectionFaqs} dateModified={DATE_MODIFIED} />
+  {lang === 'en' && (
+    <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
+      <div class="panel border border-[#f45500]/30 p-6 text-center">
+        <div class="micro !text-[#f27e40] mb-2">MODEL REFERENCE</div>
+        <p class="text-sm text-muted leading-relaxed">
+          Matching a specific model? The{' '}
+          <a href={p(lang, '/crosby/g-209/')} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            Crosby shackle G209
+          </a>{' '}
+          page tabulates all 19 anchor shackle sizes with WLL, pin diameter, bow dimensions and unit weight for the screw-pin version.
+        </p>
+      </div>
+    </section>
+  )}
 </Base>
