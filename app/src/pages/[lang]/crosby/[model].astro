@@ -36,6 +36,16 @@ const meta = {
   },
 } as const;
 
+// English G209 page targets the "Crosby shackle G209" query; all other
+// models and the zh locale keep the generic template above.
+const isG209En = lang === 'en' && model === 'G-209';
+const pageMeta = isG209En
+  ? {
+      title: `Crosby shackle G209 — WLL ${wllMin}–${wllMax} t, 19 Sizes, Pin & Weight`,
+      description: `Crosby shackle G209 (alloy screw pin anchor): working load limit ${wllMin}–${wllMax} t across ${rows.length} sizes, pin diameter 8–104 mm, unit weight 0.05–70 kg. Full WLL and dimension table plus G209 vs G2130 comparison.`,
+    }
+  : meta[lang];
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -59,6 +69,6 @@ const jsonLd = [
 ];
 ---
 
-<Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
+<Base lang={lang} title={pageMeta.title} description={pageMeta.description} path={path} jsonLd={jsonLd}>
   <CrosbyModelPage lang={lang} model={model} />
 </Base>
