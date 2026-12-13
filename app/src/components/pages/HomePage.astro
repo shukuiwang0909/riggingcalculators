@@ -240,6 +240,32 @@ const rope619 = WIRE_ROPES.filter((r) => r.construction === '6x19');
         </div>
       </div>
     </div>
+
+    {lang === 'en' && (
+      <div class="mt-10 panel p-6 lg:p-8 reveal">
+        <h3 class="display text-xl text-heading mb-2">Full size charts for wire rope, shackles and slings</h3>
+        <p class="text-sm text-muted leading-relaxed mb-5">
+          The calculators above return one answer at a time. When you want the complete table first, open one of these reference charts.
+        </p>
+        <ul class="grid sm:grid-cols-3 gap-4">
+          <li>
+            <a href={p(lang, CHART_PATHS.wire)} class="text-sm text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              Wire rope sizes chart — 6×19, 6×36 and 6×7 steel wire rope sizes with breaking load
+            </a>
+          </li>
+          <li>
+            <a href={p(lang, '/crosby/g-209/')} class="text-sm text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              Crosby shackle G209 — WLL, pin diameter and unit weight by size
+            </a>
+          </li>
+          <li>
+            <a href={p(lang, CHART_PATHS.sling)} class="text-sm text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              Webbing slings chart — straight, choker and basket WLL
+            </a>
+          </li>
+        </ul>
+      </div>
+    )}
   </div>
 </section>
 

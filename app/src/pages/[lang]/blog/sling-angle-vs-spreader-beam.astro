@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { LOCALES, type Locale } from '../../../config';
 import { getDict } from '../../../i18n/ui';
-import { p, TOOL_PATHS } from '../../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS } from '../../../i18n/paths';
 import { article, faqPage, breadcrumb, howTo } from '../../../lib/jsonld';
 
 export function getStaticPaths() {
@@ -141,6 +141,15 @@ const jsonLd = [
           </table>
         </div>
         <p class="text-xs text-[#5c5c5c] mt-3">{isZh ? '水平压力 = 垂直分载 / tan(θ)。角度越浅，吊点侧向挤压越大。' : 'Horizontal compression per leg = vertical share ÷ tan(θ). Shallower angles increase the inward squeeze on lift points.'}</p>
+        {!isZh && (
+          <p class="text-[#9d9d9d] leading-relaxed mt-4">
+            Pair this angle check with the{' '}
+            <a href={p(lang, CHART_PATHS.sling)} class="text-[#f27e40] underline decoration-[#f45500] underline-offset-4 hover:text-[#f45500] transition-colors">
+              webbing slings chart
+            </a>{' '}
+            to confirm straight, choker and basket WLL for flat polyester slings before you derate capacity for angle.
+          </p>
+        )}
       </section>
 
       <!-- Section 2: When angle rigging is fine -->
