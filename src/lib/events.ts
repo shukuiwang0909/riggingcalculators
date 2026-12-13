@@ -5,7 +5,7 @@
  * plan asks for goes through track() or trackPageView() here, once per
  * occurrence, never on page load for the key events.
  *
- * - A dev build sends nothing.
+ * - The dev server sends nothing; a built site (preview and production) posts.
  * - The visit id (sid) exists only when the site measures by session
  *   (runtimePrivacy.analytics === "session") and the visitor agreed; the
  *   default, "aggregate", keeps nothing in the browser and sends an empty sid.
@@ -60,11 +60,16 @@ function readConfiguredBuildEnv(): string {
   }
 }
 
-/** Dev sends nothing; a production build (preview included) reports. */
-function isProductionBuild(): boolean {
+/** The analytics platforms load only on a production build. */
+export function analyticsTagsEnabled(): boolean {
   const configured = readConfiguredBuildEnv();
   if (configured) return configured === "production";
   return import.meta.env.PROD === true;
+}
+
+/** A built site reports; the dev server sends nothing. */
+function isBuiltSite(): boolean {
+  return import.meta.env.DEV !== true;
 }
 
 function measurementMode(): MeasurementMode {
@@ -215,11 +220,10 @@ function sanitizeProps(props?: MeasurementProps): Record<string, string | number
   return result;
 }
 
-/** In-page record plus the analytics platforms the page loads (production only). */
+/** The in-page record, plus the analytics platforms the page loads (production only). */
 function report(name: string, path: string, props?: MeasurementProps): void {
   const win = measurementWindow();
   if (!win) return;
-  if (!isProductionBuild()) return;
 
   try {
     const list = win.__shipsiteEvents ?? (win.__shipsiteEvents = []);
@@ -227,6 +231,8 @@ function report(name: string, path: string, props?: MeasurementProps): void {
   } catch {
     // ignore
   }
+
+  if (!analyticsTagsEnabled()) return;
 
   try {
     if (typeof win.gtag === "function") win.gtag("event", name, props ?? {});
@@ -250,9 +256,9 @@ function send(name: string, path: string, props?: MeasurementProps): void {
 
   bindConsent();
   if (mode === "session" && !consentGranted) return;
+  if (!isBuiltSite()) return;
 
   report(name, path, props);
-  if (!isProductionBuild()) return;
 
   const body = JSON.stringify({
     name,

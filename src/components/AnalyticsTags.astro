@@ -2,106 +2,100 @@
 /**
  * Production analytics tags.
  *
- * Renders no visible markup. On a production build only it appends the tags
- * configured in this site's own settings (src/lib/site-config.ts, key
- * `analyticsTags`) to document.head and then reports one page_view through
- * src/lib/events.ts.
+ * Renders no visible markup: Astro bundles and hoists the script below into
+ * <head>. On a production build it appends the tags configured in this site's
+ * own settings (src/lib/site-config.ts, key `analyticsTags`) to document.head
+ * and then reports one page_view through src/lib/events.ts.
  *
  * Every address below is one of the vendors' documented loaders; Plausible's
  * source is read verbatim from the settings and never written here.
  */
-import { siteConfig } from "../lib/site-config";
-
-const analyticsTags = siteConfig?.analyticsTags ?? { cloudflare: "" };
-
-function readConfiguredBuildEnv(): string {
-  const processEnv =
-    (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
-  const fromProcess =
-    typeof processEnv.NEXT_PUBLIC_BUILD_ENV === "string" ? processEnv.NEXT_PUBLIC_BUILD_ENV.trim() : "";
-  if (fromProcess) return fromProcess;
-  try {
-    const raw = import.meta.env.NEXT_PUBLIC_BUILD_ENV;
-    return typeof raw === "string" ? raw.trim() : "";
-  } catch {
-    return "";
-  }
-}
-
-const configuredBuildEnv = readConfiguredBuildEnv();
-const isProductionBuild = configuredBuildEnv
-  ? configuredBuildEnv === "production"
-  : Boolean(import.meta.env.PROD);
 ---
-
-{isProductionBuild && (
-  <script is:inline define:vars={{ siteAnalyticsTags: JSON.stringify(analyticsTags) }}>
-    (function () {
-      var tags = {};
-      try {
-        tags = JSON.parse(siteAnalyticsTags || "{}") || {};
-      } catch (error) {
-        tags = {};
-      }
-      var head = document.head || document.getElementsByTagName("head")[0];
-      if (!head) return;
-      if (document.querySelector("script[data-shipsite-analytics]")) return;
-
-      function addTag(src, attributes) {
-        if (!src) return null;
-        var script = document.createElement("script");
-        script.async = true;
-        script.src = src;
-        script.setAttribute("data-shipsite-analytics", "true");
-        if (attributes) {
-          for (var key in attributes) {
-            if (Object.prototype.hasOwnProperty.call(attributes, key)) {
-              script.setAttribute(key, String(attributes[key]));
-            }
-          }
-        }
-        head.appendChild(script);
-        return script;
-      }
-
-      if (tags.ga4) {
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () { window.dataLayer.push(arguments); };
-        window.gtag("js", new Date());
-        window.gtag("config", tags.ga4);
-        addTag("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(tags.ga4));
-      }
-
-      if (tags.gtm) {
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-        addTag("https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(tags.gtm));
-      }
-
-      if (tags.clarity) {
-        window.clarity = window.clarity || function () {
-          (window.clarity.q = window.clarity.q || []).push(arguments);
-        };
-        addTag("https://www.clarity.ms/tag/" + encodeURIComponent(tags.clarity));
-      }
-
-      if (tags.cloudflare) {
-        addTag("https://static.cloudflareinsights.com/beacon.min.js", {
-          "data-cf-beacon": JSON.stringify({ token: tags.cloudflare })
-        });
-      }
-
-      if (tags.plausible && tags.plausible.src) {
-        var plausibleAttributes = {};
-        if (tags.plausible.domain) plausibleAttributes["data-domain"] = tags.plausible.domain;
-        addTag(tags.plausible.src, plausibleAttributes);
-      }
-    })();
-  </script>
-)}
-
 <script>
-  import { trackPageView } from "../lib/events";
+  import { siteConfig } from "../lib/site-config";
+  import { analyticsTagsEnabled, trackPageView } from "../lib/events";
 
-  trackPageView(window.location.pathname);
+  type AnalyticsWindow = Window & {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+    clarity?: ((...args: unknown[]) => void) & { q?: unknown[][] };
+  };
+
+  const TAG_MARKER = "data-shipsite-analytics";
+
+  /** Append one vendor loader to the document head. */
+  function addTag(src: string, attributes?: Record<string, string>): void {
+    if (!src || !document.head) return;
+    const element = document.createElement("script");
+    element.async = true;
+    element.src = src;
+    element.setAttribute(TAG_MARKER, "true");
+    if (attributes) {
+      for (const [key, value] of Object.entries(attributes)) {
+        element.setAttribute(key, value);
+      }
+    }
+    document.head.appendChild(element);
+  }
+
+  function installAnalyticsTags(): void {
+    const tags = siteConfig && siteConfig.analyticsTags;
+    if (!tags) return;
+    if (document.querySelector("script[" + TAG_MARKER + "]")) return;
+
+    const win = window as AnalyticsWindow;
+
+    if (tags.ga4) {
+      win.dataLayer = win.dataLayer || [];
+      const dataLayer = win.dataLayer;
+      const gtag = function (...args: unknown[]): void {
+        dataLayer.push(args);
+      };
+      win.gtag = gtag;
+      gtag("js", new Date());
+      gtag("config", tags.ga4);
+      addTag("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(tags.ga4));
+    }
+
+    if (tags.clarity) {
+      if (!win.clarity) {
+        const queue: unknown[][] = [];
+        const clarity = function (...args: unknown[]): void {
+          queue.push(args);
+        };
+        (clarity as unknown as { q: unknown[][] }).q = queue;
+        win.clarity = clarity as unknown as NonNullable<AnalyticsWindow["clarity"]>;
+      }
+      addTag("https://www.clarity.ms/tag/" + encodeURIComponent(tags.clarity));
+    }
+
+    if (tags.gtm) {
+      win.dataLayer = win.dataLayer || [];
+      win.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      addTag("https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(tags.gtm));
+    }
+
+    if (tags.cloudflare) {
+      addTag("https://static.cloudflareinsights.com/beacon.min.js", {
+        "data-cf-beacon": JSON.stringify({ token: tags.cloudflare }),
+      });
+    }
+
+    if (tags.plausible && tags.plausible.src) {
+      const attributes: Record<string, string> = {};
+      if (tags.plausible.domain) attributes["data-domain"] = tags.plausible.domain;
+      addTag(tags.plausible.src, attributes);
+    }
+  }
+
+  function boot(): void {
+    try {
+      if (analyticsTagsEnabled()) installAnalyticsTags();
+      trackPageView(window.location.pathname);
+    } catch {
+      // A failed analytics tag must never break the page.
+    }
+  }
+
+  boot();
 </script>
