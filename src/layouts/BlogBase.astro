@@ -1,5 +1,5 @@
 ---
-import { ANALYTICS_DOMAIN, ANALYTICS_ENABLED, ANALYTICS_SCRIPT_SRC } from "../lib/site-settings";
+import { renderAnalyticsTags } from "../lib/analytics-tags";
 
 export interface Props {
   title: string;
@@ -14,7 +14,6 @@ export interface Props {
 const { title, description, canonical, ogType = "website", pubDate, jsonLd, breadcrumbItems } = Astro.props;
 
 const siteUrl = "https://riggingcalculators.com";
-const GA_ID = "G-D5MHRLH0JL";
 const fullCanonical = canonical ? `${siteUrl}${canonical}` : undefined;
 
 const schemas: unknown[] = [];
@@ -78,17 +77,12 @@ const currentPath = Astro.url.pathname;
       document.documentElement.classList.toggle('dark', theme === 'dark');
     })();
   </script>
-  <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
-  <script is:inline define:vars={{ GA_ID }}>
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function(){dataLayer.push(arguments);};
-    gtag('js', new Date());
-    gtag('config', GA_ID);
+  <!-- Settings-driven analytics; empty outside production builds. -->
+  <Fragment set:html={renderAnalyticsTags()} />
+  <script>
+    import { trackPageView } from "../lib/analytics";
+    trackPageView();
   </script>
-  <!-- Analytics (static, opt-in: rendered only when PUBLIC_ANALYTICS_DOMAIN is set) -->
-  {ANALYTICS_ENABLED && (
-    <script is:inline defer data-domain={ANALYTICS_DOMAIN} src={ANALYTICS_SCRIPT_SRC}></script>
-  )}
   {schemas.length > 0 && (
     <script type="application/ld+json" set:html={JSON.stringify(schemas)} />
   )}
