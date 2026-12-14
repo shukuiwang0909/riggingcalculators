@@ -12,6 +12,12 @@ export default defineConfig({
         defaultLocale: 'en',
         locales: { en: 'en', zh: 'zh-CN' },
       },
+      serialize: (item) => {
+        if (new URL(item.url).pathname.endsWith('/guides/wire-rope-sizes/')) {
+          return { ...item, lastmod: '2026-12-14' };
+        }
+        return item;
+      },
     }),
   ],
   vite: {
