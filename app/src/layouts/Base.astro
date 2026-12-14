@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE, htmlLang, altLocalePath, type Locale } from '../config';
+import { SITE, ANALYTICS_TAGS, htmlLang, altLocalePath, type Locale } from '../config';
 import { getDict } from '../i18n/ui';
 import { organization } from '../lib/jsonld';
 import Header from '../components/Header.astro';
@@ -76,6 +76,8 @@ const allSchemas = [organization(), ...jsonLd];
         </script>
       </>
     )}
+    <script is:inline defer data-domain={ANALYTICS_TAGS.plausible.domain} src={ANALYTICS_TAGS.plausible.src}></script>
+    <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: ANALYTICS_TAGS.cloudflare })}></script>
     {allSchemas.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     ))}

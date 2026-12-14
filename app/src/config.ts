@@ -12,6 +12,15 @@ export const SITE = {
   rfqEndpoint: 'https://formspree.io/f/xaenyjzq',
 };
 
+/** Static third-party measurement tags rendered by the shared layout. */
+export const ANALYTICS_TAGS = {
+  cloudflare: '0775f4d352964104afdc466f6f30d1a3',
+  plausible: {
+    src: 'https://plausible.shipsolo.io/js/script.js',
+    domain: 'riggingcalculators.com',
+  },
+} as const;
+
 export const LOCALES = ['en', 'zh'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
