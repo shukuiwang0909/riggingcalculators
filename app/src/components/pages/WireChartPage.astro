@@ -1,6 +1,6 @@
 ---
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, GUIDE_PATHS } from '../../i18n/paths';
 import { WIRE_ROPES } from '../../data/rigging';
 import type { Locale } from '../../config';
 import ChartHead from '../ChartHead.astro';
@@ -38,7 +38,7 @@ const constructions = [
           Wire rope sizes are always given as two things together: the <strong class="text-[#1a1a1a]">nominal diameter</strong> (mm for ISO 2408 rope, or inches for imperial stock) and the <strong class="text-[#1a1a1a]">construction</strong> — 6×7 (six strands of seven wires over a fibre core), 6×19 (six strands of nineteen wires over an IWRC) or 6×36 (six strands of thirty-six wires over an IWRC). Diameter sets the steel cross-section, so the minimum breaking load rises roughly with the square of the diameter, while construction only adjusts flexibility and fatigue life at that diameter: a 16 mm 6×19 IWRC rope breaks at 16.4 t, the more flexible 16 mm 6×36 IWRC at 15.2 t, and a 12 mm 6×19 IWRC at 9.3 t. The working load limit of any steel wire rope size is then the tabulated breaking load ÷ the safety factor — 5:1 minimum for general lifting per ASME B30.9.
         </p>
         <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-4">
-          Sizing the connection at the end of the rope? See the <a href="/en/crosby/g-209/" class="text-[#f45500] underline">Crosby G-209 screw pin anchor shackle sizes and WLL table</a>. Rigging with slings instead? Use the <a href="/en/charts/sling-capacity-chart/" class="text-[#f45500] underline">webbing, chain and wire rope sling capacity chart</a> for straight, choker and basket capacities.
+          Choosing a rope rather than only reading the table? The <a href={p(lang, GUIDE_PATHS.wireRopeSizes)} class="text-[#f45500] underline">wire rope sizes guide</a> explains construction, inch equivalents, breaking load vs WLL, sheave D/d ratio and termination efficiency. Sizing the connection at the end of the rope? See the <a href="/en/crosby/g-209/" class="text-[#f45500] underline">Crosby G-209 screw pin anchor shackle sizes and WLL table</a>. Rigging with slings instead? Use the <a href="/en/charts/sling-capacity-chart/" class="text-[#f45500] underline">webbing, chain and wire rope sling capacity chart</a> for straight, choker and basket capacities.
         </p>
       </div>
     )}

@@ -1,6 +1,6 @@
 ---
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS, CHART_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS, GUIDE_PATHS } from '../../i18n/paths';
 import { SITE } from '../../config';
 import { SHACKLES, WIRE_ROPES, CHAIN_WLL, fmtSize } from '../../data/rigging';
 import type { Locale } from '../../config';
@@ -252,6 +252,12 @@ const rope619 = WIRE_ROPES.filter((r) => r.construction === '6x19');
             <a href={p(lang, CHART_PATHS.wire)} class="text-sm text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
               Wire rope sizes chart — 6×19, 6×36 and 6×7 steel wire rope sizes with breaking load
             </a>
+          </li>
+          <li>
+            <a href={p(lang, GUIDE_PATHS.wireRopeSizes)} class="text-sm text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              wire rope sizes guide
+            </a>
+            <span class="text-sm text-muted"> — construction, mm/inch diameters, breaking load vs WLL, sheave D/d ratio and termination efficiency</span>
           </li>
           <li>
             <a href={p(lang, '/crosby/g-209/')} class="text-sm text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
