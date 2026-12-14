@@ -1,5 +1,10 @@
 ---
-import { ANALYTICS_DOMAIN, ANALYTICS_ENABLED, ANALYTICS_SCRIPT_SRC } from "../lib/site-settings";
+import {
+  CLOUDFLARE_BEACON_CONFIG,
+  CLOUDFLARE_BEACON_SRC,
+  PLAUSIBLE_DOMAIN,
+  PLAUSIBLE_SCRIPT_SRC,
+} from "../lib/site-settings";
 
 export interface Props {
   title: string;
@@ -87,10 +92,9 @@ if (jsonLd) {
     </>
   )}
   
-  <!-- Analytics (static, opt-in: rendered only when PUBLIC_ANALYTICS_DOMAIN is set) -->
-  {ANALYTICS_ENABLED && (
-    <script is:inline defer data-domain={ANALYTICS_DOMAIN} src={ANALYTICS_SCRIPT_SRC}></script>
-  )}
+  <!-- Measurement tags rendered statically at build time -->
+  <script is:inline defer data-domain={PLAUSIBLE_DOMAIN} src={PLAUSIBLE_SCRIPT_SRC}></script>
+  <script is:inline defer src={CLOUDFLARE_BEACON_SRC} data-cf-beacon={CLOUDFLARE_BEACON_CONFIG}></script>
 
   <!-- JSON-LD -->
   {schemas.length > 0 && (
