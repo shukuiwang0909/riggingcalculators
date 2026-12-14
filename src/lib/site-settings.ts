@@ -1,31 +1,15 @@
 /**
- * Shared build-time site settings for the static Astro site.
+ * Shared build-time measurement settings for the static Astro site.
  *
- * Analytics is opt-in: the Plausible/Cloudflare script tag is only rendered
- * into the static HTML when `PUBLIC_ANALYTICS_DOMAIN` is set at build time.
- * No server route, D1 binding, or client fetch is involved.
+ * These values are rendered directly into each layout's HTML. No environment
+ * variables, server routes, or client-side event posting are involved.
  */
 
-const rawDomain: unknown = import.meta.env.PUBLIC_ANALYTICS_DOMAIN;
-const rawScriptSrc: unknown = import.meta.env.PUBLIC_ANALYTICS_SCRIPT_SRC;
+export const PLAUSIBLE_SCRIPT_SRC = 'https://plausible.shipsolo.io/js/script.js';
+export const PLAUSIBLE_DOMAIN = 'riggingcalculators.com';
 
-const DEFAULT_ANALYTICS_SCRIPT_SRC = 'https://plausible.io/js/script.js';
-
-function readString(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-/** Normalize to the bare hostname the analytics provider expects in `data-domain`. */
-function normalizeDomain(value: string): string {
-  return value.replace(/^https?:\/\//i, '').replace(/\/+$/, '').trim();
-}
-
-/** Domain registered with the analytics provider, e.g. "riggingcalculators.com". Empty disables the tag. */
-export const ANALYTICS_DOMAIN = normalizeDomain(readString(rawDomain));
-
-/** Plausible-compatible script endpoint (override for a self-hosted Cloudflare deployment). */
-export const ANALYTICS_SCRIPT_SRC =
-  readString(rawScriptSrc) || DEFAULT_ANALYTICS_SCRIPT_SRC;
-
-/** True when a domain is configured, so pages should emit the analytics tag. */
-export const ANALYTICS_ENABLED = ANALYTICS_DOMAIN.length > 0;
+export const CLOUDFLARE_BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
+export const CLOUDFLARE_BEACON_TOKEN = '0775f4d352964104afdc466f6f30d1a3';
+export const CLOUDFLARE_BEACON_CONFIG = JSON.stringify({
+  token: CLOUDFLARE_BEACON_TOKEN,
+});
