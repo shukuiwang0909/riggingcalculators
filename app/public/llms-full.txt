@@ -198,6 +198,15 @@ A: A 16mm 6×19 IWRC EIPS wire rope has a minimum breaking load of approximately
 
 ---
 
+## Wire Rope Sizes Guide
+
+URL: https://riggingcalculators.com/en/guides/wire-rope-sizes/
+Last modified: 2026-12-14
+
+Selection guide for wire rope sizes: common 6×19, 6×36, and 6×37 constructions, millimetre diameters and inch equivalents, breaking load versus WLL, rope-to-sheave ratio, termination efficiency, reference chart tables, and FAQs. Links to the wire rope capacity calculator and wire rope size chart.
+
+---
+
 ## Crane Load Calculator
 
 URL: https://riggingcalculators.com/en/crane-load-calculator/
@@ -304,4 +313,4 @@ Standard: ASME B30.26
 - Languages: English (default), Chinese Simplified (/zh/)
 - License: Free to use, no signup required
 - Standards referenced: ASME B30.9, ASME B30.26, ISO 2408, EN 1492-1, Crosby Group specifications
-- Last updated: 2026-09-17
+- Last updated: 2026-12-14

@@ -20,6 +20,10 @@ export const CHART_PATHS = {
   swl: '/charts/swl-chart/',
 } as const;
 
+export const GUIDE_PATHS = {
+  wireRopeSizes: '/guides/wire-rope-sizes/',
+} as const;
+
 export const BLOG_PATHS = {
   index: '/blog/',
   slingSpreader: '/blog/sling-angle-vs-spreader-beam/',
