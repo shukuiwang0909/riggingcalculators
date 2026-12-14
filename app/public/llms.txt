@@ -17,6 +17,10 @@
 - [Sling Capacity Chart](https://riggingcalculators.com/en/charts/sling-capacity-chart/): EN 1492-1 colour-coded flat web sling WLL table (1 t – 10 t: violet/green/yellow/grey/red/brown/blue/orange) with tension factor multipliers at 4 standard angles.
 - [SWL Quick Reference Chart](https://riggingcalculators.com/en/charts/swl-chart/): Safe Working Load quick-reference for common rigging hardware including shackles, wire rope slings, chain slings, and web slings at key working angles.
 
+## Guides
+
+- [Wire Rope Sizes Guide](https://riggingcalculators.com/en/guides/wire-rope-sizes/): Select wire rope by construction and diameter, with mm/inch equivalents, 6×19, 6×36, and 6×37 constructions, breaking load vs WLL, rope-to-sheave ratio, and termination efficiency.
+
 ## Technical Articles
 
 - [Sling Angle vs Spreader Beam](https://riggingcalculators.com/en/blog/sling-angle-vs-spreader-beam/): When to use standard angle rigging vs a spreader beam. Tension factor table (90°/60°/45°/30°), ASME B30.9 minimum angle (30°), horizontal compression forces, and a 3-step decision guide. Key answer: use spreader beam below 30° or when load cannot tolerate horizontal compression.
@@ -47,4 +51,4 @@ Safe Working Load (SWL), Working Load Limit (WLL), Proof Load, Breaking Load, Sa
 - Languages: English (default), Chinese Simplified (/zh/)
 - License: Free to use, no signup required
 - Full reference: https://riggingcalculators.com/llms-full.txt
-- Last updated: 2026-09-18
+- Last updated: 2026-12-14
