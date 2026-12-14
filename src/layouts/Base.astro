@@ -1,5 +1,5 @@
 ---
-import { ANALYTICS_DOMAIN, ANALYTICS_ENABLED, ANALYTICS_SCRIPT_SRC } from "../lib/site-settings";
+import { renderAnalyticsTags } from "../lib/analytics-tags";
 
 export interface Props {
   title: string;
@@ -74,23 +74,12 @@ if (jsonLd) {
     })();
   </script>
   
-  <!-- GA4 -->
-  {gaId && (
-    <>
-      <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
-      <script is:inline define:vars={{ gaId }}>
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function(){dataLayer.push(arguments);};
-        gtag('js', new Date());
-        gtag('config', gaId);
-      </script>
-    </>
-  )}
-  
-  <!-- Analytics (static, opt-in: rendered only when PUBLIC_ANALYTICS_DOMAIN is set) -->
-  {ANALYTICS_ENABLED && (
-    <script is:inline defer data-domain={ANALYTICS_DOMAIN} src={ANALYTICS_SCRIPT_SRC}></script>
-  )}
+  <!-- Settings-driven analytics; empty outside production builds. -->
+  <Fragment set:html={renderAnalyticsTags()} />
+  <script>
+    import { trackPageView } from "../lib/analytics";
+    trackPageView();
+  </script>
 
   <!-- JSON-LD -->
   {schemas.length > 0 && (

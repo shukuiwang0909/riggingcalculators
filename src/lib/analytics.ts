@@ -40,6 +40,101 @@ export type CalculatorEventPayload =
   | CalculatorFailurePayload
   | CalculatorPrintExportPayload;
 
+type SiteEventName = 'page_view' | 'task_start' | 'task_complete' | 'task_error' | 'export';
+type SiteEventProps = Record<string, SerializableValue>;
+
+type AnalyticsWindow = Window & {
+  dataLayer?: unknown[];
+  __shipsitePageViewSent?: boolean;
+};
+
+const SESSION_ID_KEY = 'shipsite.events.sid';
+const SESSION_ACTIVE_KEY = 'shipsite.events.active_at';
+const SESSION_IDLE_MS = 30 * 60 * 1000;
+let inMemorySessionId = '';
+
+function getBrowserWindow(): AnalyticsWindow | undefined {
+  return (globalThis as typeof globalThis & { window?: AnalyticsWindow }).window;
+}
+
+function createSessionId(browserWindow: AnalyticsWindow): string {
+  const bytes = new Uint8Array(8);
+  browserWindow.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** One visit id per tab, renewed after thirty minutes without an event. */
+function getSessionId(browserWindow: AnalyticsWindow): string {
+  const now = Date.now();
+
+  try {
+    const storedId = browserWindow.sessionStorage.getItem(SESSION_ID_KEY) || '';
+    const lastActive = Number(browserWindow.sessionStorage.getItem(SESSION_ACTIVE_KEY));
+    const expired = lastActive > 0 && now - lastActive > SESSION_IDLE_MS;
+    const sid = /^[a-f0-9]{16}$/.test(storedId) && !expired
+      ? storedId
+      : createSessionId(browserWindow);
+
+    browserWindow.sessionStorage.setItem(SESSION_ID_KEY, sid);
+    browserWindow.sessionStorage.setItem(SESSION_ACTIVE_KEY, String(now));
+    return sid;
+  } catch {
+    // A blocked sessionStorage must not interrupt the calculator itself.
+    if (!inMemorySessionId) inMemorySessionId = createSessionId(browserWindow);
+    return inMemorySessionId;
+  }
+}
+
+function postSiteEvent(name: SiteEventName, props: SiteEventProps): void {
+  const browserWindow = getBrowserWindow();
+  if (!browserWindow || typeof browserWindow.fetch !== 'function') return;
+
+  try {
+    const request = browserWindow.fetch('/api/_site/events', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        path: browserWindow.location.pathname,
+        props,
+        sid: getSessionId(browserWindow),
+      }),
+      credentials: 'same-origin',
+      keepalive: true,
+    });
+    void request.catch(() => undefined);
+  } catch {
+    // Measurement is fire-and-forget and never blocks the visitor's action.
+  }
+}
+
+function failureReasonCode(reason: string): string {
+  const normalized = reason.toLowerCase();
+  if (/greater than zero|check the calculator inputs|invalid|required/.test(normalized)) {
+    return 'invalid_input';
+  }
+  if (/no shackle|maximum wll|out of range/.test(normalized)) return 'out_of_range';
+  return 'calculation_failed';
+}
+
+function toSiteEvent(payload: CalculatorEventPayload): { name: SiteEventName; props: SiteEventProps } {
+  const props: SiteEventProps = {
+    ...(payload.data || {}),
+    calculator: payload.calculatorType,
+  };
+
+  switch (payload.event) {
+    case 'calculator_start':
+      return { name: 'task_start', props };
+    case 'calculator_result':
+      return { name: 'task_complete', props };
+    case 'calculator_failure':
+      return { name: 'task_error', props: { ...props, reason: failureReasonCode(payload.reason) } };
+    case 'calculator_print_export':
+      return { name: 'export', props: { ...props, action: payload.action } };
+  }
+}
+
 function normalizeCalculatorType(calculatorType: string): string {
   return calculatorType.trim() || 'unknown';
 }
@@ -110,9 +205,7 @@ function buildPayload<T extends CalculatorEventName>(
 }
 
 function publishPayload(payload: CalculatorEventPayload): CalculatorEventPayload {
-  const browserWindow = (globalThis as typeof globalThis & {
-    window?: Window & { dataLayer?: unknown[] };
-  }).window;
+  const browserWindow = getBrowserWindow();
 
   if (!browserWindow) return payload;
 
@@ -134,7 +227,40 @@ function publishPayload(payload: CalculatorEventPayload): CalculatorEventPayload
     // The serializable dataLayer payload remains available if events are unavailable.
   }
 
+  // This is the only browser-to-site-events path for real calculator outcomes.
+  const siteEvent = toSiteEvent(payload);
+  postSiteEvent(siteEvent.name, siteEvent.props);
+
   return payload;
+}
+
+/** Report one page view per document load, including a genuine visit entrance. */
+export function trackPageView(): void {
+  const browserWindow = getBrowserWindow();
+  if (!browserWindow || browserWindow.__shipsitePageViewSent) return;
+  browserWindow.__shipsitePageViewSent = true;
+
+  const props: SiteEventProps = {};
+
+  try {
+    const referrer = browserWindow.document.referrer;
+    const referrerHost = referrer ? new URL(referrer).hostname : '';
+    const externalReferrer = !referrerHost || referrerHost !== browserWindow.location.hostname;
+    const navigation = browserWindow.performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+
+    if (externalReferrer && navigation?.type !== 'reload') {
+      props.entrance = true;
+      if (referrerHost) props.referrer = referrerHost;
+      const utmSource = new URLSearchParams(browserWindow.location.search).get('utm_source');
+      if (utmSource) props.utm_source = utmSource.slice(0, 80);
+    }
+  } catch {
+    // A page view remains an anonymous count if navigation metadata is unavailable.
+  }
+
+  postSiteEvent('page_view', props);
 }
 
 export function recordCalculationStart(
