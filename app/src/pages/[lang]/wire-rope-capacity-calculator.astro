@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import WireRopePage from '../../components/pages/WireRopePage.astro';
 import { LOCALES, type Locale } from '../../config';
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS, CHART_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS, GUIDE_PATHS } from '../../i18n/paths';
 import { softwareApp, faqPage, breadcrumb, howTo } from '../../lib/jsonld';
 
 export function getStaticPaths() {
@@ -47,7 +47,10 @@ const jsonLd = [
           <a href={p(lang, CHART_PATHS.wire)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
             wire rope sizes chart
           </a>{' '}
-          lists every 6×19, 6×36 and 6×7 steel wire rope size with breaking load, WLL and weight per metre, so you can confirm the diameter before running the numbers above.
+          lists every 6×19, 6×36 and 6×7 steel wire rope size with breaking load, WLL and weight per metre, so you can confirm the diameter before running the numbers above. For construction, sheave and termination selection, read the{' '}
+          <a href={p(lang, GUIDE_PATHS.wireRopeSizes)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            wire rope construction guide
+          </a>.
         </p>
       </div>
     </section>
