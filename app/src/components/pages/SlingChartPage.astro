@@ -29,6 +29,37 @@ const colorNames: Record<string, { en: string; zh: string; hex: string }> = {
   blue: { en: 'Blue', zh: '蓝色', hex: '#3b82f6' },
   orange: { en: 'Orange', zh: '橙色', hex: '#f97316' },
 };
+
+const widthByColor: Record<string, number> = {
+  violet: 30,
+  green: 60,
+  yellow: 90,
+  grey: 120,
+  red: 150,
+  brown: 180,
+  blue: 240,
+  orange: 300,
+};
+
+const webCopy = {
+  en: {
+    width: 'WIDTH',
+    lead: 'How to read this webbing slings chart:',
+    intro: 'the colour band and sling width map directly to the rated capacity (WLL) for a straight vertical lift — 30 mm Violet = 1 t, 60 mm Green = 2 t, 90 mm Yellow = 3 t, 120 mm Grey = 4 t, 150 mm Red = 5 t, 180 mm Brown = 6 t, 240 mm Blue = 8 t, and 300 mm Orange = 10 t. Straight lift = 1.0 × WLL; choker hitch = 0.8 × WLL (80% of the straight-lift WLL because the sling chokes itself); basket hitch = 2.0 × WLL (twice the straight-lift WLL when both parts hang vertically and the load is balanced). Derate further for any leg angle below 90° from horizontal.',
+    calcLead: 'When the sling angle drops below 90°, use the',
+    calcLabel: 'Sling Angle Calculator',
+    calcTail: 'to calculate leg tension before selecting the sling WLL row.',
+  },
+  zh: {
+    width: '宽度',
+    lead: '如何阅读扁平吊带额定载荷表：',
+    intro: '颜色带与吊带宽度直接对应垂直直吊的额定工作载荷（WLL）——30 mm 紫色 = 1 t、60 mm 绿色 = 2 t、90 mm 黄色 = 3 t、120 mm 灰色 = 4 t、150 mm 红色 = 5 t、180 mm 棕色 = 6 t、240 mm 蓝色 = 8 t、300 mm 橙色 = 10 t。直吊 = 1.0 × WLL；扼圈式 = 0.8 × WLL（因吊带自扼，取直吊 WLL 的 80%）；兜吊 = 2.0 × WLL（两肢垂直且载荷均衡时为直吊 WLL 的 2 倍）。肢与水平面夹角低于 90° 时还需进一步折减。',
+    calcLead: '当吊带角度低于 90° 时，请先使用',
+    calcLabel: '吊装角度计算器',
+    calcTail: '计算每肢张力，再选择对应的吊带 WLL 行。',
+  },
+} as const;
+const wc = webCopy[lang];
 ---
 
 <ChartHead lang={lang} kicker={tp.kicker} title={tp.title} sub={tp.sub} />
@@ -74,22 +105,27 @@ const colorNames: Record<string, { en: string; zh: string; hex: string }> = {
         <h2 class="display text-2xl text-white">{tp.webTitle}</h2>
         <p class="text-sm text-[#5c5c5c] mt-2 max-w-2xl">{tp.webNote}</p>
       </div>
-      {lang === 'en' && (
-        <div class="mb-6 max-w-3xl space-y-3">
-          <p class="text-sm text-[#9d9d9d] leading-relaxed">
-            <strong class="text-white">How to read this webbing slings chart:</strong> the colour band gives the rated capacity (WLL) for a straight vertical lift, and the choker and basket columns restate that row for the other two hitches — a choker hitch is 80% of the straight-lift WLL because the sling chokes itself, while a basket hitch is twice the straight-lift WLL when both parts hang vertically and the load is balanced. Derate further for any leg angle below 90° from horizontal.
-          </p>
+      <div class="mb-6 max-w-3xl space-y-3">
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          <strong class="text-white">{wc.lead}</strong> {wc.intro}
+        </p>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          {wc.calcLead}{' '}
+          <a class="text-[#f97316] underline hover:text-white" href={p(lang, TOOL_PATHS.sling)}>{wc.calcLabel}</a>{' '}
+          {wc.calcTail}
+        </p>
+        {lang === 'en' && (
           <p class="text-sm text-[#9d9d9d] leading-relaxed">
             Pair each sling with matching hardware: the <a class="text-[#f97316] underline hover:text-white" href="/en/crosby/g-209/">Crosby G-209 screw pin shackle WLL table</a> covers 0.5 t to 120 t anchor shackles, and if the lift uses steel instead of webbing the <a class="text-[#f97316] underline hover:text-white" href="/en/charts/wire-rope-size-chart/">wire rope sizes chart with breaking loads</a> lists 6x19, 6x36 and 6x7 rope by diameter.
           </p>
-        </div>
-      )}
+        )}
+      </div>
       <div class="panel overflow-hidden">
         <div class="overflow-x-auto">
           <table class="spec-table">
             <thead>
               <tr>
-                <th>{tp.thColor}</th><th>WLL</th>
+                <th>{tp.thColor}</th><th>{wc.width}</th><th>WLL</th>
                 <th>{tp.thStraight}</th><th>{tp.thChoker}</th><th>{tp.thBasket}</th>
               </tr>
             </thead>
@@ -102,6 +138,7 @@ const colorNames: Record<string, { en: string; zh: string; hex: string }> = {
                       {lang === 'zh' ? colorNames[w.color].zh : colorNames[w.color].en}
                     </span>
                   </td>
+                  <td>{widthByColor[w.color]} mm</td>
                   <td>{w.wll.toFixed(1)} t</td>
                   <td>{w.wll.toFixed(1)} t</td>
                   <td>{(w.wll * 0.8).toFixed(1)} t</td>
