@@ -21,6 +21,41 @@ const h1 = isEn
   ? 'Wire Rope Sizes Chart — Steel Wire Rope Sizes, Breaking Load & Weight (6×19 / 6×36 / 6×7)'
   : tp.title;
 
+const inchFractions: Record<number, string> = {
+  6: '1/4"',
+  8: '5/16"',
+  10: '3/8"',
+  12: '1/2"',
+  14: '9/16"',
+  16: '5/8"',
+  22: '7/8"',
+  24: '15/16"',
+  28: '1-1/8"',
+  32: '1-1/4"',
+  40: '1-9/16"',
+};
+const inchEquivalent = (mm: number) => inchFractions[mm] ?? `${(mm / 25.4).toFixed(2)}"`;
+
+const copy = isEn
+  ? {
+      thInch: 'INCH EQUIV.',
+      measureTitle: 'How to measure rope diameter',
+      measureBody: 'Measure across the circle with a rope calliper: place the jaws across the full circular cross-section, at right angles to the rope axis, on a straight section and at several points. Use the nominal diameter—not a worn measurement—for chart and calculator sizing.',
+      sizingRule: 'Construction and nominal diameter go together. Specify “12 mm 6×19 IWRC”, never “12 mm” alone: at a given diameter, construction determines the tabulated breaking load and weight.',
+      inchNote: 'Inch values are equivalents (1 in = 25.4 mm). Common fractions are used where they closely match the metric size; other values are exact conversions rounded to two decimals, not automatic product substitutions.',
+      calculatorBefore: 'Use the ',
+      calculatorAfter: ' to turn your selected size into breaking load and WLL.',
+    }
+  : {
+      thInch: '英寸等效值',
+      measureTitle: '如何测量钢丝绳直径',
+      measureBody: '用钢丝绳卡尺沿圆圈方向测量：卡爪横跨完整圆形截面，并与钢丝绳轴线垂直，在较直的绳段上选择多个位置读数。用于查表和计算时应采用公称直径，而不是磨损后的实测直径。',
+      sizingRule: '结构必须与公称直径一起确定，例如应写“12 mm 6×19 IWRC”，不能只写“12 mm”；同一公称直径下，结构决定表中的破断拉力与重量。',
+      inchNote: '英寸值为等效换算（1 in = 25.4 mm）；与公制规格接近时采用常见英制分数，其余按精确换算保留两位小数，不代表产品可以直接互换。',
+      calculatorBefore: '选定直径和结构后，可使用',
+      calculatorAfter: '换算破断拉力与 WLL。',
+    };
+
 const constructions = [
   { key: '6x19' as const, name: '6×19 IWRC', desc: t.rope.c1d },
   { key: '6x36' as const, name: '6×36 IWRC', desc: t.rope.c2d },
@@ -53,17 +88,27 @@ const constructions = [
           <div class="overflow-x-auto">
             <table class="spec-table">
               <thead>
-                <tr><th>{t.charts.thDia}</th><th>{t.charts.thBreak}</th><th>{t.charts.thKgm}</th></tr>
+                <tr><th>{t.charts.thDia}</th><th>{copy.thInch}</th><th>{t.charts.thBreak}</th><th>{t.charts.thKgm}</th></tr>
               </thead>
               <tbody>
                 {WIRE_ROPES.filter((r) => r.construction === c.key).map((r) => (
-                  <tr><td>{r.diameter_mm}</td><td>{r.breaking_load_tonnes.toFixed(1)}</td><td>{r.weight_kg_per_m.toFixed(2)}</td></tr>
+                  <tr><td>{r.diameter_mm}</td><td>{inchEquivalent(r.diameter_mm)}</td><td>{r.breaking_load_tonnes.toFixed(1)}</td><td>{r.weight_kg_per_m.toFixed(2)}</td></tr>
                 ))}
               </tbody>
             </table>
           </div>
         </div>
       ))}
+    </div>
+
+    <div class="panel p-6 lg:p-8 reveal">
+      <h2 class="text-lg font-bold text-white">{copy.measureTitle}</h2>
+      <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">{copy.measureBody}</p>
+      <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">{copy.sizingRule}</p>
+      <p class="text-xs text-[#5c5c5c] leading-relaxed mt-3">{copy.inchNote}</p>
+      <p class="text-sm text-[#5c5c5c] mt-4">
+        {copy.calculatorBefore}<a href={p(lang, TOOL_PATHS.rope)} class="text-[#f45500] underline">{t.tools.rope.name}</a>{copy.calculatorAfter}
+      </p>
     </div>
 
     <div class="panel p-6 reveal no-print flex flex-wrap items-center justify-between gap-4">
