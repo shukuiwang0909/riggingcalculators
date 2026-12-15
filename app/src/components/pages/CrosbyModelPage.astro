@@ -19,6 +19,18 @@ const wllMax = Math.max(...rows.map((r) => r.wll));
 // English G209 copy only — every other model and the zh locale render exactly
 // as before (generic heading and the shared shackle FAQ list).
 const isG209En = lang === 'en' && model === 'G-209';
+const isG209 = model === 'G-209';
+const isZh = lang === 'zh';
+// G-209 and G-2130 share the same standard sizes, WLL ratings and pin diameters;
+// pair each row with its bolt-type counterpart for the G-209 comparison table.
+const g2130Rows = SHACKLES.filter((s) => s.model === 'G-2130');
+const comparisonRows = rows.map((r) => ({
+  ...r,
+  boltPin:
+    g2130Rows.find((b) => b.size === r.size)?.pin ??
+    g2130Rows.find((b) => b.wll === r.wll)?.pin ??
+    r.pin,
+}));
 const heading = isG209En ? 'Crosby shackle G209 — Alloy Screw Pin Anchor' : info.name;
 const faqItems = isG209En
   ? [
@@ -98,6 +110,80 @@ const faqItems = isG209En
         </div>
       </div>
     </div>
+
+    {isG209 && (
+      <!-- G-209 vs G-2130 comparison by size and WLL -->
+      <div class="reveal space-y-4">
+        <h2 class="display text-2xl text-white">
+          {isZh ? 'G-209（螺丝销）与 G-2130（螺栓销）对比' : 'G-209 (Screw Pin) vs G-2130 (Bolt Type) Comparison'}
+        </h2>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed max-w-3xl">
+          {isZh
+            ? `两种型号均为锻造合金钢弓形卸扣，全部 ${rows.length} 个标准规格的公称尺寸、WLL 与销轴直径完全一致，区别仅在销轴固定方式：G-209 采用手紧螺丝销，适合需经常拆装的临时连接；G-2130 采用螺栓、螺母加开口销，适合永久或半永久安装及振动工况。`
+            : `Both models are forged alloy bow shackles with identical WLL, nominal size and pin diameter across all ${rows.length} standard sizes. Only the pin retention differs: the G-209 uses a hand-tightened screw pin for temporary, frequently disconnected rigging, while the G-2130 uses a bolt, nut and cotter pin for permanent or vibrating installations.`}
+        </p>
+        <div class="panel overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>{isZh ? '公称规格' : 'SIZE'}</th>
+                  <th>WLL (t)</th>
+                  <th>{isZh ? 'G-209 螺丝销 · 销径 (mm)' : 'G-209 SCREW PIN · PIN Ø (MM)'}</th>
+                  <th>{isZh ? 'G-2130 螺栓销 · 销径 (mm)' : 'G-2130 BOLT TYPE · PIN Ø (MM)'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonRows.map((r) => (
+                  <tr>
+                    <td>{fmtSize(r.size)}</td>
+                    <td>{r.wll} t</td>
+                    <td>{r.pin} mm · {isZh ? '手紧螺丝销' : 'screw pin'}</td>
+                    <td>{r.boltPin} mm · {isZh ? '螺栓+螺母+开口销' : 'bolt + nut + cotter'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {isG209 && (
+      <!-- Load-to-size lookup rule + shackle size calculator cross-link -->
+      <div class="panel p-6 reveal border-l-2 !border-l-[#f45500] max-w-3xl space-y-4">
+        <span class="micro block !text-[#f45500]">{isZh ? '选型速查规则' : 'LOAD-TO-SIZE LOOKUP RULE'}</span>
+        <h2 class="display text-2xl text-white">
+          {isZh ? '选型规则：载荷 → WLL → 公称规格与销轴直径' : 'Load-to-Size Rule: Load → WLL → Nominal Size & Pin Diameter'}
+        </h2>
+        <ol class="text-sm text-[#9d9d9d] leading-relaxed space-y-2 list-decimal pl-5">
+          <li>
+            {isZh
+              ? '确定载荷：先算清卸扣实际承受的工作载荷（吨）。多肢吊索应按最大单肢张力选型，而非用总载荷直接除以肢数。'
+              : 'Determine the load: find the actual working load (t) on the shackle. For multi-leg slings, size by the highest single-leg tension, not total load ÷ legs.'}
+          </li>
+          <li>
+            {isZh
+              ? '匹配 WLL：选择 WLL 大于或等于该载荷的规格（向上取整）。例如 10 t 载荷不能用 1-1/8"（9.5 t WLL），应选 1-1/4"（12 t WLL）。'
+              : 'Match WLL: choose the smallest size with WLL ≥ that load (round up). A 10 t load exceeds 1-1/8" (9.5 t WLL), so step up to 1-1/4" (12 t WLL).'}
+          </li>
+          <li>
+            {isZh
+              ? '读取公称规格与销径：在表中查出对应的弓背公称规格与销轴直径（如 1" 规格对应 26 mm 销轴、8.5 t WLL），临时拆装选 G-209 螺丝销，永久或振动工况选同规格 G-2130 螺栓销。'
+              : 'Read nominal size & pin Ø: look up the bow size and pin diameter for that row (e.g. 1" size → 26 mm pin, 8.5 t WLL), then choose G-209 screw pin for temporary rigging or G-2130 bolt type for permanent or vibrating service.'}
+          </li>
+        </ol>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          {isZh
+            ? '输入载荷即可自动匹配型号、WLL、销轴直径与重量，请使用'
+            : 'Want the exact model, WLL, pin diameter and weight calculated from your load? Use the'}{' '}
+          <a href={p(lang, TOOL_PATHS.shackle)} class="text-[#f45500] underline">
+            {t.tools.shackle.name}
+          </a>
+          {isZh ? '。' : '.'}
+        </p>
+      </div>
+    )}
 
     <!-- QUOTE CTA -->
     <div class="panel p-8 reveal no-print flex flex-wrap items-center justify-between gap-6">
