@@ -6,19 +6,25 @@
  * into the site's D1 `shipsite_events` table through the Worker's DB binding.
  *
  * It never runs cleanup, deletion or any other side effect beyond the insert.
+ * Any method other than POST is answered with an explicit 405.
  */
 
 const EVENT_NAME_PATTERN = /^[a-z][a-z0-9_]{1,39}$/;
-const SID_PATTERN = /^[0-9a-f]{16}$/;
+const SID_PATTERN = /^[0-9a-zA-Z_-]{1,64}$/;
 const PROP_KEY_PATTERN = /^[a-z0-9_]{1,40}$/;
 
 /** Payment and checkout events are written by the Worker only. */
 const WORKER_ONLY_EVENTS = new Set([
   'purchase',
   'refund',
+  'paid_task',
   'checkout_started',
   'checkout_completed',
+  'checkout_error',
 ]);
+
+/** Headers carried by Shipsite's own probes and QA visits. */
+const PROBE_HEADERS = ['x-shipsite-probe', 'x-shipsite-qa-visit'] as const;
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_PATH_LENGTH = 512;
@@ -93,6 +99,18 @@ function normalizePath(value: unknown): string | null | undefined {
 
 function normalizeProps(value: unknown): EventProps | undefined {
   if (value === undefined || value === null) return {};
+
+  // The kit sends an object; a pre-serialized JSON object is tolerated too.
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return {};
+    try {
+      return normalizeProps(JSON.parse(trimmed));
+    } catch {
+      return undefined;
+    }
+  }
+
   if (!isPlainObject(value)) return undefined;
 
   const props: EventProps = {};
@@ -115,16 +133,29 @@ function normalizeProps(value: unknown): EventProps | undefined {
   return props;
 }
 
-function normalizeSid(value: unknown): string | null | undefined {
-  if (value === undefined || value === null) return null;
-  if (typeof value !== 'string') return undefined;
-  const sid = value.trim().toLowerCase();
+function normalizeSid(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const sid = value.trim();
   if (sid === '') return null;
-  if (!SID_PATTERN.test(sid)) return undefined;
-  return sid;
+  // Keep the visit id as the page sent it; anything that is not a short plain
+  // token is dropped instead of refusing the whole event.
+  return SID_PATTERN.test(sid) ? sid : null;
 }
 
-function parseEvent(raw: unknown): ParseResult {
+function requestCarriesProbe(request: Request | undefined): boolean {
+  const headers = request?.headers;
+  if (!headers || typeof headers.get !== 'function') return false;
+  for (const header of PROBE_HEADERS) {
+    const value = headers.get(header);
+    if (value === null) continue;
+    const trimmed = value.trim().toLowerCase();
+    if (trimmed === '' || trimmed === '0' || trimmed === 'false') continue;
+    return true;
+  }
+  return false;
+}
+
+function parseEvent(raw: unknown, isProbe = false): ParseResult {
   if (!isPlainObject(raw)) {
     return { ok: false, response: failure(400, 'invalid_payload') };
   }
@@ -149,9 +180,9 @@ function parseEvent(raw: unknown): ParseResult {
   }
 
   const normalizedSid = normalizeSid(sid);
-  if (normalizedSid === undefined) {
-    return { ok: false, response: failure(400, 'invalid_sid') };
-  }
+  // Automated check traffic (Shipsite probes and QA visits) is marked so it is
+  // never counted as a real visitor, on preview and production alike.
+  if (isProbe) normalizedProps.probe = 1;
 
   return {
     ok: true,
@@ -165,9 +196,20 @@ function parseEvent(raw: unknown): ParseResult {
 }
 
 export async function onRequestPost(context: PagesContextLike): Promise<Response> {
+  const method = (context.request?.method || 'POST').toUpperCase();
+  if (method !== 'POST') return methodNotAllowed();
+
   const db = context.env?.DB;
   if (!db || typeof db.prepare !== 'function') {
     return failure(503, 'events_unavailable');
+  }
+
+  const declaredLength = context.request.headers?.get?.('content-length');
+  if (declaredLength) {
+    const declared = Number(declaredLength);
+    if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+      return failure(413, 'payload_too_large');
+    }
   }
 
   let text: string;
@@ -191,7 +233,7 @@ export async function onRequestPost(context: PagesContextLike): Promise<Response
     return failure(400, 'invalid_json');
   }
 
-  const parsed = parseEvent(parsedJson);
+  const parsed = parseEvent(parsedJson, requestCarriesProbe(context.request));
   if (!parsed.ok) return parsed.response;
 
   const event = parsed.value;
@@ -212,4 +254,20 @@ export async function onRequestPost(context: PagesContextLike): Promise<Response
   }
 
   return jsonResponse({ ok: true, id }, 200);
+}
+
+/**
+ * Any method other than POST is refused with an explicit 405 so the host never
+ * falls back to a static page route for this endpoint.
+ */
+export async function onRequest(context: PagesContextLike): Promise<Response> {
+  const method = (context?.request?.method || 'GET').toUpperCase();
+  if (method === 'POST') return onRequestPost(context);
+  return methodNotAllowed();
+}
+
+function methodNotAllowed(): Response {
+  const response = failure(405, 'method_not_allowed');
+  response.headers.set('allow', 'POST');
+  return response;
 }
