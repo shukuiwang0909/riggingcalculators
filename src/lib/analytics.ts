@@ -97,6 +97,17 @@ export function normalizeFailureReason(reason: unknown): string {
   return text.replace(/\s+/g, ' ').trim() || 'Calculation failed';
 }
 
+function shortFailureCode(reason: unknown): string {
+  const text = normalizeFailureReason(reason).toLowerCase();
+
+  if (/(no shackle|no match|not found|maximum wll|out of range)/.test(text)) return 'no_match';
+  if (/(too large|too_large|size)/.test(text)) return 'too_large';
+  if (/(unsupported|format)/.test(text)) return 'unsupported_format';
+  if (/(timeout|timed out)/.test(text)) return 'timeout';
+  if (/(load|input|required|fill|greater than zero|invalid|check)/.test(text)) return 'invalid_input';
+  return 'calculation_error';
+}
+
 function buildPayload<T extends CalculatorEventName>(
   event: T,
   calculatorType: string,
@@ -148,14 +159,18 @@ export function recordCalculationStart(
   calculatorType: string,
   data?: CalculatorEventData,
 ): CalculatorStartPayload {
-  return publishPayload(buildPayload('calculator_start', calculatorType, data));
+  const payload = publishPayload(buildPayload('calculator_start', calculatorType, data));
+  reportSiteEvent('task_start', { tool: normalizeCalculatorType(calculatorType) });
+  return payload;
 }
 
 export function recordCalculationResult(
   calculatorType: string,
   data?: CalculatorEventData,
 ): CalculatorResultPayload {
-  return publishPayload(buildPayload('calculator_result', calculatorType, data));
+  const payload = publishPayload(buildPayload('calculator_result', calculatorType, data));
+  reportSiteEvent('task_complete', { tool: normalizeCalculatorType(calculatorType) });
+  return payload;
 }
 
 export function recordCalculationFailure(
@@ -163,10 +178,15 @@ export function recordCalculationFailure(
   reason?: unknown,
   data?: CalculatorEventData,
 ): CalculatorFailurePayload {
-  return publishPayload({
+  const payload = publishPayload({
     ...buildPayload('calculator_failure', calculatorType, data),
     reason: normalizeFailureReason(reason),
   });
+  reportSiteEvent('task_error', {
+    tool: normalizeCalculatorType(calculatorType),
+    reason: shortFailureCode(reason),
+  });
+  return payload;
 }
 
 export function recordPrintExport(
@@ -174,13 +194,21 @@ export function recordPrintExport(
   action: 'print' | 'export' | string = 'print',
   data?: CalculatorEventData,
 ): CalculatorPrintExportPayload {
-  return publishPayload({
+  const normalizedAction = action.trim() || 'print';
+  const payload = publishPayload({
     ...buildPayload('calculator_print_export', calculatorType, data),
-    action: action.trim() || 'print',
+    action: normalizedAction,
   });
+  reportSiteEvent('export', {
+    tool: normalizeCalculatorType(calculatorType),
+    action: normalizedAction,
+  });
+  return payload;
 }
 
 export type SiteEventProps = Record<string, unknown>;
+
+let pageViewReported = false;
 
 export interface SiteEventReport {
   name: SiteEventName;
@@ -267,6 +295,10 @@ export function reportSiteEvent(name: SiteEventName, props?: SiteEventProps): vo
     const settings = readMeasuredSiteSettings();
     if (!settings.configured) return;
     if (!siteEvents.events.includes(name)) return;
+    if (name === 'page_view') {
+      if (pageViewReported) return;
+      pageViewReported = true;
+    }
 
     const payload: SiteEventReport = {
       name,
