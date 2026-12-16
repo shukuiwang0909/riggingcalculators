@@ -4,6 +4,7 @@ import {
   CLOUDFLARE_BEACON_SRC,
   PLAUSIBLE_DOMAIN,
   PLAUSIBLE_SCRIPT_SRC,
+  siteEvents,
 } from "../lib/site-settings";
 
 export interface Props {
@@ -20,6 +21,7 @@ const { title, description, canonical, robots = "index,follow", jsonLd, breadcru
 
 const siteUrl = "https://riggingcalculators.com";
 const fullCanonical = canonical ? `${siteUrl}${canonical}` : undefined;
+const pageViewConfigured = siteEvents.events.includes("page_view");
 
 // Build JSON-LD array
 const schemas: unknown[] = [];
@@ -95,6 +97,48 @@ if (jsonLd) {
   <!-- Measurement tags rendered statically at build time -->
   <script is:inline defer data-domain={PLAUSIBLE_DOMAIN} src={PLAUSIBLE_SCRIPT_SRC}></script>
   <script is:inline defer src={CLOUDFLARE_BEACON_SRC} data-cf-beacon={CLOUDFLARE_BEACON_CONFIG}></script>
+
+  <!-- Site event reporting: processed as a deferred module, once per page load -->
+  {pageViewConfigured && (
+    <script>
+      import { reportSiteEvent } from "../lib/analytics";
+
+      const navigationEntry = performance.getEntriesByType("navigation")[0] as
+        | PerformanceNavigationTiming
+        | undefined;
+      const isReload = navigationEntry?.type === "reload";
+
+      let referrerHost = "";
+      let hasExternalReferrer = false;
+      try {
+        if (document.referrer) {
+          const referrerUrl = new URL(document.referrer);
+          if (referrerUrl.hostname !== window.location.hostname) {
+            referrerHost = referrerUrl.hostname;
+            hasExternalReferrer = true;
+          }
+        }
+      } catch {
+        // Ignore malformed referrers rather than blocking measurement.
+      }
+
+      const props: Record<string, string | boolean> = {};
+      if (!isReload && (!document.referrer || hasExternalReferrer)) {
+        props.entrance = true;
+      }
+      if (referrerHost) props.referrer = referrerHost;
+
+      if (props.entrance === true) {
+        const searchParams = new URLSearchParams(window.location.search);
+        for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+          const value = searchParams.get(key);
+          if (value) props[key] = value;
+        }
+      }
+
+      reportSiteEvent("page_view", props);
+    </script>
+  )}
 
   <!-- JSON-LD -->
   {schemas.length > 0 && (
