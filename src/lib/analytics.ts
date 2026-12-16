@@ -1,3 +1,10 @@
+import {
+  analyticsTags,
+  siteEvents,
+  SITE_EVENTS_ENDPOINT,
+  type SiteEventName,
+} from './site-settings';
+
 export const CALCULATOR_EVENT_NAME = 'calculator-event';
 
 export type CalculatorEventName =
@@ -171,4 +178,133 @@ export function recordPrintExport(
     ...buildPayload('calculator_print_export', calculatorType, data),
     action: action.trim() || 'print',
   });
+}
+
+export type SiteEventProps = Record<string, unknown>;
+
+export interface SiteEventReport {
+  name: SiteEventName;
+  path: string;
+  props: Record<string, string | number | boolean>;
+  sid: string;
+}
+
+const SITE_EVENT_PROP_KEY_PATTERN = /^[a-z0-9_]{1,40}$/;
+const SITE_EVENT_PROP_MAX_STRING_LENGTH = 200;
+const SITE_EVENT_MAX_PROPS = 24;
+
+function readMeasuredSiteSettings(): { endpoint: string; configured: boolean } {
+  let endpoint = SITE_EVENTS_ENDPOINT;
+  let configured = false;
+
+  try {
+    endpoint = siteEvents.endpoint || SITE_EVENTS_ENDPOINT;
+    configured = Boolean(
+      analyticsTags.ga4 ||
+      analyticsTags.cloudflare ||
+      analyticsTags.plausible?.domain,
+    );
+  } catch {
+    configured = false;
+  }
+
+  return { endpoint, configured };
+}
+
+function currentPagePath(): string {
+  try {
+    const browserWindow = (globalThis as typeof globalThis & {
+      window?: Window;
+    }).window;
+    const path = browserWindow?.location?.pathname;
+    return path && path.startsWith('/') ? path : '/';
+  } catch {
+    return '/';
+  }
+}
+
+function normalizeSiteEventProps(
+  props: SiteEventProps | undefined,
+): Record<string, string | number | boolean> {
+  if (!props) return {};
+
+  const normalized: Record<string, string | number | boolean> = {};
+  let count = 0;
+
+  try {
+    for (const [key, value] of Object.entries(props)) {
+      if (count >= SITE_EVENT_MAX_PROPS) break;
+      if (!SITE_EVENT_PROP_KEY_PATTERN.test(key)) continue;
+
+      if (typeof value === 'string') {
+        normalized[key] = value.slice(0, SITE_EVENT_PROP_MAX_STRING_LENGTH);
+      } else if (typeof value === 'number' && Number.isFinite(value)) {
+        normalized[key] = value;
+      } else if (typeof value === 'boolean') {
+        normalized[key] = value;
+      } else {
+        continue;
+      }
+
+      count += 1;
+    }
+  } catch {
+    return {};
+  }
+
+  return normalized;
+}
+
+/**
+ * The one browser reporter for /api/_site/events.
+ *
+ * Call it only when the event actually happens (a real page view, task start,
+ * task completion, task error, export, or CTA press). It never fires on module
+ * load and never performs cleanup or deletion.
+ */
+export function reportSiteEvent(name: SiteEventName, props?: SiteEventProps): void {
+  try {
+    const settings = readMeasuredSiteSettings();
+    if (!settings.configured) return;
+    if (!siteEvents.events.includes(name)) return;
+
+    const payload: SiteEventReport = {
+      name,
+      path: currentPagePath(),
+      props: normalizeSiteEventProps(props),
+      // Aggregate default: no visitor identifier and nothing persisted in the browser.
+      sid: '',
+    };
+    const body = JSON.stringify(payload);
+
+    const browserWindow = (globalThis as typeof globalThis & {
+      window?: Window;
+    }).window;
+    const fetcher = (globalThis as typeof globalThis & {
+      fetch?: typeof fetch;
+    }).fetch ?? browserWindow?.fetch;
+
+    if (typeof fetcher === 'function') {
+      void fetcher(settings.endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body,
+        credentials: 'same-origin',
+        keepalive: true,
+      }).catch(() => undefined);
+      return;
+    }
+
+    const navigatorLike = (globalThis as typeof globalThis & {
+      navigator?: Navigator;
+    }).navigator ?? browserWindow?.navigator;
+    if (navigatorLike && typeof navigatorLike.sendBeacon === 'function') {
+      navigatorLike.sendBeacon(
+        settings.endpoint,
+        new Blob([body], { type: 'application/json' }),
+      );
+    }
+  } catch {
+    // Measurement must never break page rendering or calculator behavior.
+  }
 }
