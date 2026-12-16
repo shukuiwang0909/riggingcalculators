@@ -36,15 +36,21 @@ const meta = {
   },
 } as const;
 
-// English G209 page targets the "Crosby shackle G209" query; all other
-// models and the zh locale keep the generic template above.
+// English and zh G209 pages target the Crosby shackle G209 query; all other
+// models keep the generic template above.
 const isG209En = lang === 'en' && model === 'G-209';
+const isG209Zh = lang === 'zh' && model === 'G-209';
 const pageMeta = isG209En
   ? {
       title: `Crosby shackle G209 — WLL ${wllMin}–${wllMax} t, 19 Sizes, Pin & Weight`,
-      description: `Crosby shackle G209 (alloy screw pin anchor): working load limit ${wllMin}–${wllMax} t across ${rows.length} sizes, pin diameter 8–104 mm, unit weight 0.05–70 kg. Full WLL and dimension table plus G209 vs G2130 comparison.`,
+      description: `Crosby shackle G209 screw pin anchor: working load limit ${wllMin}–${wllMax} t, ${rows.length} sizes with nominal size, pin diameter and unit weight, plus a G209 vs G2130 comparison.`,
     }
-  : meta[lang];
+  : isG209Zh
+    ? {
+        title: 'Crosby shackle G209 螺丝销弓形卸扣 — WLL 0.5–120 吨',
+        description: 'Crosby shackle G209 合金钢螺丝销弓形卸扣规格表：列出 0.5–120 吨共 19 个规格的 WLL、公称规格、销轴直径 8–104 mm 与单重 0.05–70 kg，并附 G-209 与 G-2130 销轴对比表。公称规格从 1/4 英寸到 4 英寸，可按载荷查对应 WLL、销径与重量。',
+      }
+    : meta[lang];
 
 const jsonLd = [
   {
