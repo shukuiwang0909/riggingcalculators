@@ -1,5 +1,6 @@
 ---
 import {
+  analyticsTags,
   CLOUDFLARE_BEACON_CONFIG,
   CLOUDFLARE_BEACON_SRC,
   PLAUSIBLE_DOMAIN,
@@ -17,7 +18,8 @@ export interface Props {
   gaId?: string;
 }
 
-const { title, description, canonical, robots = "index,follow", jsonLd, breadcrumbItems, gaId } = Astro.props;
+const { title, description, canonical, robots = "index,follow", jsonLd, breadcrumbItems } = Astro.props;
+const gaMeasurementId = analyticsTags.ga4;
 
 const siteUrl = "https://riggingcalculators.com";
 const fullCanonical = canonical ? `${siteUrl}${canonical}` : undefined;
@@ -55,6 +57,7 @@ if (jsonLd) {
   <meta name="description" content={description} />
   <meta name="robots" content={robots} />
   {fullCanonical && <link rel="canonical" href={fullCanonical} />}
+  <meta name="shipsite-events" content={siteEvents.endpoint} />
   
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -82,14 +85,14 @@ if (jsonLd) {
   </script>
   
   <!-- GA4 -->
-  {gaId && (
+  {gaMeasurementId && (
     <>
-      <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
-      <script is:inline define:vars={{ gaId }}>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
+      <script is:inline define:vars={{ gaMeasurementId }}>
         window.dataLayer = window.dataLayer || [];
         window.gtag = function(){dataLayer.push(arguments);};
         gtag('js', new Date());
-        gtag('config', gaId);
+        gtag('config', gaMeasurementId);
       </script>
     </>
   )}
