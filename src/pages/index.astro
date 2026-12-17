@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { CROSBY_SHACKLES, CROSBY_CHAIN_SHACKLES } from '../data/shackles';
+import { homeStrategy } from '../data/homeStrategy';
 
 const siteUrl = 'https://riggingcalculators.com';
 
@@ -33,6 +34,14 @@ const breadcrumbItems = [
 
 const allShackles = [...CROSBY_SHACKLES, ...CROSBY_CHAIN_SHACKLES];
 const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
+
+const {
+  quotableAnswers,
+  workedExample,
+  calculatorScopes,
+  standards,
+  calculatorEntries,
+} = homeStrategy;
 ---
 
 <Base 
@@ -259,6 +268,199 @@ const uniqueShackles = [...new Set(allShackles.map(s => s.model))];
         </div>
         <p class="text-xs text-gray-500 border-t border-ink-600/50 pt-4">Content last reviewed: <time datetime="2026-12-11">2026-12-11</time></p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- Homepage growth: rigging calculator guidance -->
+<section id="rigging-calculator-answers" class="py-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-12">
+      <p class="text-sm font-mono uppercase tracking-wider text-amber-400 mb-3">Direct answers</p>
+      <h2 class="text-3xl font-bold text-white mb-4">Rigging calculator answers you can quote</h2>
+      <p class="text-gray-400">What each rigging calculator computes, the standard it follows, and what to do when the result falls outside the tabulated range.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      {quotableAnswers.map((answer) => (
+        <article class="glass-card p-6 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-lg font-bold text-white">{answer.calculator}</h3>
+            <span class="text-xs font-mono text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-full px-3 py-1">{answer.standard}</span>
+          </div>
+          <blockquote class="text-gray-300 leading-relaxed border-l-2 border-amber-500/50 pl-4">
+            {answer.line}
+          </blockquote>
+          <dl class="mt-5 space-y-2 text-sm">
+            <div>
+              <dt class="text-gray-500">Computes</dt>
+              <dd class="text-gray-300">{answer.computes}</dd>
+            </div>
+            <div>
+              <dt class="text-gray-500">Out of range</dt>
+              <dd class="text-gray-300">{answer.outOfRangeAction}</dd>
+            </div>
+          </dl>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="worked-example" class="py-20 bg-ink-900/50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-12">
+      <p class="text-sm font-mono uppercase tracking-wider text-amber-400 mb-3">Worked example</p>
+      <h2 class="text-3xl font-bold text-white mb-4">{workedExample.title}</h2>
+      <p class="text-gray-400">{workedExample.scenario}</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="glass-card p-6">
+        <h3 class="text-lg font-bold text-white mb-4">1. Tension per leg</h3>
+        <p class="font-mono text-amber-400 bg-ink-900 border border-ink-600/50 rounded-lg p-4 mb-4">{workedExample.formula}</p>
+        <p class="text-gray-300 mb-4">{workedExample.calculation}</p>
+        <p class="text-sm text-gray-400 mb-4">
+          Inputs: {workedExample.inputs.totalLoadTonnes} t total load, {workedExample.inputs.legs} legs, {workedExample.inputs.angleFromHorizontalDeg}° from horizontal.
+        </p>
+        <ol class="list-decimal pl-5 space-y-2 text-sm text-gray-400">
+          {workedExample.steps.map((step) => <li>{step}</li>)}
+        </ol>
+      </div>
+
+      <div class="glass-card p-6">
+        <h3 class="text-lg font-bold text-white mb-4">2. Shackle selection</h3>
+        <p class="text-gray-300 mb-4">{workedExample.shackleSelectionRule}</p>
+        <dl class="grid grid-cols-2 gap-4 text-sm mb-5">
+          <div>
+            <dt class="text-gray-500">Model</dt>
+            <dd class="text-white font-mono font-bold">{workedExample.selectedShackle.model}</dd>
+          </div>
+          <div>
+            <dt class="text-gray-500">WLL</dt>
+            <dd class="text-white font-mono font-bold">{workedExample.selectedShackle.wllTonnes} t</dd>
+          </div>
+          <div>
+            <dt class="text-gray-500">Type</dt>
+            <dd class="text-gray-300">{workedExample.selectedShackle.type === 'screw-pin' ? 'Screw pin' : 'Bolt type'}</dd>
+          </div>
+          <div>
+            <dt class="text-gray-500">Material</dt>
+            <dd class="text-gray-300">{workedExample.selectedShackle.material === 'alloy' ? 'Alloy steel' : 'Carbon steel'}</dd>
+          </div>
+          <div>
+            <dt class="text-gray-500">Size</dt>
+            <dd class="text-gray-300">{workedExample.selectedShackle.sizeInch} in</dd>
+          </div>
+          <div>
+            <dt class="text-gray-500">Pin Ø</dt>
+            <dd class="text-gray-300">{workedExample.selectedShackle.pinDiameterMm} mm</dd>
+          </div>
+        </dl>
+        <div class="result-panel">
+          <p class="text-amber-400 font-semibold">{workedExample.resultLine}</p>
+        </div>
+        <p class="text-sm text-gray-400 mt-4">{workedExample.alternativeShackle.whenToUse}</p>
+        <p class="disclaimer">{workedExample.caveat}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="calculator-scope" class="py-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-12">
+      <p class="text-sm font-mono uppercase tracking-wider text-amber-400 mb-3">Scope and assumptions</p>
+      <h2 class="text-3xl font-bold text-white mb-4">What each calculator covers, and what it does not</h2>
+      <p class="text-gray-400">Inputs, outputs, unit assumptions, scope limits, and non-applicable cases for every calculator on the site.</p>
+    </div>
+
+    <div class="space-y-6">
+      {calculatorScopes.map((scope) => (
+        <article class="glass-card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <h3 class="text-lg font-bold text-white">{scope.name}</h3>
+            <a href={scope.route} class="text-sm font-mono text-amber-400 hover:underline">{scope.route}</a>
+          </div>
+          <div class="grid md:grid-cols-2 gap-5 text-sm">
+            <div>
+              <h4 class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">Inputs</h4>
+              <ul class="list-disc pl-5 space-y-1 text-gray-400">
+                {scope.inputs.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h4 class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">Outputs</h4>
+              <ul class="list-disc pl-5 space-y-1 text-gray-400">
+                {scope.outputs.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h4 class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">Unit assumptions</h4>
+              <ul class="list-disc pl-5 space-y-1 text-gray-400">
+                {scope.unitAssumptions.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div>
+              <h4 class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">Non-applicable cases</h4>
+              <ul class="list-disc pl-5 space-y-1 text-gray-400">
+                {scope.nonApplicableCases.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          </div>
+          <div class="mt-5 text-sm">
+            <h4 class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">Scope limits</h4>
+            <ul class="list-disc pl-5 space-y-1 text-gray-400">
+              {scope.scopeLimits.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="rigging-standards" class="py-20 bg-ink-900/50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-12">
+      <p class="text-sm font-mono uppercase tracking-wider text-amber-400 mb-3">Standards basis</p>
+      <h2 class="text-3xl font-bold text-white mb-4">Rigging standards and failure preconditions</h2>
+      <p class="text-gray-400">The standards behind the calculators, with the conditions that make a result invalid or the rigging unsafe.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      {standards.map((standard) => (
+        <article class="glass-card p-6">
+          <h3 class="font-mono text-lg font-bold text-amber-400 mb-1">{standard.code}</h3>
+          <p class="font-semibold text-white mb-2">{standard.title}</p>
+          <p class="text-sm text-gray-400 mb-5">{standard.scope}</p>
+          <h4 class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2">Failure preconditions</h4>
+          <ul class="list-disc pl-5 space-y-2 text-sm text-gray-400">
+            {standard.failurePreconditions.map((condition) => <li>{condition}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="calculator-entries" class="py-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-12">
+      <p class="text-sm font-mono uppercase tracking-wider text-amber-400 mb-3">Open a calculator</p>
+      <h2 class="text-3xl font-bold text-white mb-4">Five rigging calculators and when to use them</h2>
+      <p class="text-gray-400">Each entrance below opens an existing calculator or chart on this site, with the use case it is intended for.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {calculatorEntries.map((entry) => (
+        <a href={entry.href} class="tool-card block">
+          <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-400 transition">{entry.name}</h3>
+          <p class="text-sm text-gray-400">{entry.useCase}</p>
+          <p class="text-xs text-gray-500 mt-4">{entry.existingTarget}</p>
+          <div class="mt-4 text-amber-400 text-sm font-medium">Open calculator →</div>
+        </a>
+      ))}
     </div>
   </div>
 </section>
