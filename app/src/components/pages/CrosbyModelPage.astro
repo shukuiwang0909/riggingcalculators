@@ -1,6 +1,6 @@
 ---
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS } from '../../i18n/paths';
 import { SHACKLES, fmtSize, type ShackleModel } from '../../data/rigging';
 import type { Locale } from '../../config';
 import ChartHead from '../ChartHead.astro';
@@ -38,6 +38,10 @@ const faqItems = isG209En
       {
         q: 'What is the difference between the Crosby shackle G209 and G2130?',
         a: 'Both are alloy anchor shackles with the same 0.5–120 t working load limit range and the same pin sizes. The Crosby shackle G209 uses a screw pin threaded into the bow by hand, while the G2130 is a bolt-type shackle secured with a bolt, nut and cotter pin, so it cannot work loose under vibration or repeated load changes. Choose the G209 where the pin can be fully seated and re-checked, and the G2130 for long-term or vibrating lifts. Neither may be side loaded — keep the load in line with the bow and pin.',
+      },
+      {
+        q: 'Can a Crosby G209 shackle be side loaded, and how much WLL is lost?',
+        a: 'A Crosby shackle G209 is rated for in-line loading only. Side loading reduces WLL: at 45° from the shackle centerline the WLL drops to 70% of the tabulated value, and at 90° it drops to 50%. Keep every sling leg aligned through the bow and never pull across the pin; if the rig cannot be aligned, change the connection instead of relying on a reduced rating.',
       },
       {
         q: 'How much does a Crosby G209 shackle weigh?',
@@ -79,6 +83,22 @@ const faqItems = isG209En
           and the{' '}
           <a href={p(lang, '/charts/sling-capacity-chart/')} class="text-[#f45500] underline">webbing sling capacity chart for straight, choker and basket WLL</a>{' '}
           before you match hardware to the load.
+        </p>
+      </div>
+    )}
+
+    {isG209En && (
+      <div class="panel p-6 reveal border-l-2 !border-l-[#f45500] max-w-3xl space-y-4">
+        <span class="micro block !text-[#f45500]">SIZE SELECTION ANSWER</span>
+        <h2 class="display text-2xl text-white">Which Crosby G-209 size do I need?</h2>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          Start with the highest single-leg load the shackle will see, then choose the smallest Crosby G-209 size whose WLL is at or above that load. Worked example: a 10 t load exceeds the 1-1/8" size at 9.5 t WLL, so step up to the 1-1/4" Crosby shackle G209 — 12 t WLL, 32 mm pin diameter and 2.75 kg unit weight. A 2 t load matches the 1/2" size — 2 t WLL and a 14 mm pin.
+        </p>
+        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+          Compare every size in the{' '}
+          <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline">Crosby shackle size chart</a>, or enter your load in the{' '}
+          <a href={p(lang, TOOL_PATHS.shackle)} class="text-[#f45500] underline">shackle size calculator</a>{' '}
+          to get the model, WLL, pin diameter and weight automatically.
         </p>
       </div>
     )}
