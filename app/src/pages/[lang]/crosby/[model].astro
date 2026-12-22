@@ -42,8 +42,8 @@ const isG209En = lang === 'en' && model === 'G-209';
 const isG209Zh = lang === 'zh' && model === 'G-209';
 const pageMeta = isG209En
   ? {
-      title: `Crosby shackle G209 — WLL ${wllMin}–${wllMax} t, 19 Sizes, Pin & Weight`,
-      description: `Crosby shackle G209 screw pin anchor: working load limit ${wllMin}–${wllMax} t, ${rows.length} sizes with nominal size, pin diameter and unit weight, plus a G209 vs G2130 comparison.`,
+      title: 'crosby shackles g209 & crosby g 209 — WLL 0.5–120 t by Size',
+      description: 'crosby shackles g209 / crosby g 209 WLL by size: 1/4 in 0.5 t, 3/8 in 1 t, 1/2 in 2 t, 3/4 in 4.75 t, 1 in 8.5 t, 2 in 27 t, up to 4 in 120 t. Pin diameters and full 19-size table.',
     }
   : isG209Zh
     ? {
@@ -66,7 +66,17 @@ const jsonLd = [
     category: 'Rigging Hardware > Shackles',
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
   },
-  faqPage(t.shackle.faqItems),
+  faqPage(isG209En ? [
+    ...t.shackle.faqItems,
+    {
+      q: 'Should I choose a G-209 screw-pin shackle or a G-2130 bolt-type shackle?',
+      a: 'Choose G-209 for temporary rigging that is frequently disconnected and where the pin can be secured and inspected. Choose G-2130 for permanent or semi-permanent installations and vibration or repeated load changes, because its bolt, nut and cotter pin resist loosening. Both models have the same WLL and pin diameters at each size.',
+    },
+    {
+      q: 'How does side loading reduce Crosby G-209 shackle WLL?',
+      a: 'Keep the load in line with the shackle centreline. Per the published side-load guidance on this page, loading at 45° from the centreline reduces WLL to 70%, and loading at 90° reduces it to 50%. Apply these reductions before checking capacity and load multiple sling legs into the bow, never onto the pin.',
+    },
+  ] : t.shackle.faqItems),
   breadcrumb([
     { name: t.nav.home, path: p(lang, '/') },
     { name: t.nav.models, path: `${p(lang, '/')}#models` },
