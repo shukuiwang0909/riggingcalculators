@@ -2,6 +2,7 @@
 import { getDict } from '../../i18n/ui';
 import { p, TOOL_PATHS, CHART_PATHS } from '../../i18n/paths';
 import { SHACKLES, fmtSize, type ShackleModel } from '../../data/rigging';
+import { getCrosbyG209Content } from '../../data/crosbyG209';
 import type { Locale } from '../../config';
 import ChartHead from '../ChartHead.astro';
 import ToolShell from '../ToolShell.astro';
@@ -21,6 +22,10 @@ const wllMax = Math.max(...rows.map((r) => r.wll));
 const isG209En = lang === 'en' && model === 'G-209';
 const isG209 = model === 'G-209';
 const isZh = lang === 'zh';
+// G-209 expansion content (both locales) is rendered in place from data; no
+// route or URL changes, and sibling models leave this null.
+const g209Content = isG209 ? getCrosbyG209Content(lang) : null;
+const resolveG209Link = (path: string) => p(lang, path.replace(/^\/\[lang\]/, ''));
 // G-209 and G-2130 share the same standard sizes, WLL ratings and pin diameters;
 // pair each row with its bolt-type counterpart for the G-209 comparison table.
 const g2130Rows = SHACKLES.filter((s) => s.model === 'G-2130');
@@ -202,6 +207,46 @@ const faqItems = isG209En
           </a>
           {isZh ? '。' : '.'}
         </p>
+      </div>
+    )}
+
+    {g209Content && (
+      <div class="reveal space-y-6 max-w-3xl">
+        {g209Content.sections.map((section) => (
+          <section id={section.id} class="panel p-6 reveal space-y-4">
+            <span class="micro block !text-[#f45500]">{section.eyebrow}</span>
+            <h2 class="display text-2xl text-white">{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p class="text-sm text-[#9d9d9d] leading-relaxed">{paragraph}</p>
+            ))}
+            {section.steps && section.steps.length > 0 && (
+              <ol class="text-sm text-[#9d9d9d] leading-relaxed space-y-2 list-decimal pl-5">
+                {section.steps.map((step) => (
+                  <li>
+                    <strong class="text-white">{step.title}.</strong> {step.body}
+                  </li>
+                ))}
+              </ol>
+            )}
+            {section.bullets && section.bullets.length > 0 && (
+              <ul class="text-sm text-[#9d9d9d] leading-relaxed space-y-2 list-disc pl-5">
+                {section.bullets.map((bullet) => (
+                  <li>{bullet}</li>
+                ))}
+              </ul>
+            )}
+            {section.links && section.links.length > 0 && (
+              <p class="text-sm text-[#9d9d9d] leading-relaxed flex flex-wrap items-center gap-x-3 gap-y-1">
+                {section.links.map((link, index) => (
+                  <>
+                    {index > 0 && <span aria-hidden="true" class="text-[#5a5a5a]">·</span>}
+                    <a href={resolveG209Link(link.path)} class="text-[#f45500] underline">{link.label}</a>
+                  </>
+                ))}
+              </p>
+            )}
+          </section>
+        ))}
       </div>
     )}
 
