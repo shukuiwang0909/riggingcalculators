@@ -24,11 +24,11 @@ const L = {
     <div class="grid grid-cols-2 gap-4">
       <div>
         <label class="micro block mb-2">{t.crane.load}</label>
-        <input type="number" name="load" class="field" placeholder="e.g. 15" min="0.1" max="500" step="0.1" required />
+        <input type="number" name="load" class="field" placeholder="e.g. 15" min="0.01" step="any" required />
       </div>
       <div>
         <label class="micro block mb-2">{t.crane.boom}</label>
-        <input type="number" name="boom" class="field" placeholder="e.g. 30" min="5" max="150" step="0.5" required />
+        <input type="number" name="boom" class="field" placeholder="e.g. 30" min="0.01" step="any" required />
       </div>
     </div>
 
@@ -42,19 +42,19 @@ const L = {
 
     <div class="angle-group">
       <label class="micro block mb-2">{t.crane.angle}</label>
-      <input type="number" name="angle" class="field" placeholder="e.g. 60" min="10" max="90" step="1" />
+      <input type="number" name="angle" class="field" placeholder="e.g. 60" min="0.01" step="any" />
       <p class="text-xs text-[#5c5c5c] mt-1.5">{t.crane.angleHint}</p>
     </div>
 
     <div class="radius-group hidden">
       <label class="micro block mb-2">{t.crane.radius}</label>
-      <input type="number" name="radius" class="field" placeholder="e.g. 15" min="1" max="100" step="0.5" />
+      <input type="number" name="radius" class="field" placeholder="e.g. 15" min="0.01" step="any" />
       <p class="text-xs text-[#5c5c5c] mt-1.5">{t.crane.radiusHint}</p>
     </div>
 
     <div>
       <label class="micro block mb-2">{t.crane.rated}</label>
-      <input type="number" name="rated" class="field" placeholder="e.g. 20" min="0.1" max="2000" step="0.1" />
+      <input type="number" name="rated" class="field" placeholder="e.g. 20" min="0.01" step="any" />
       <p class="text-xs text-[#5c5c5c] mt-1.5">{t.crane.ratedHint}</p>
     </div>
 
