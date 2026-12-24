@@ -36,9 +36,17 @@ const inchFractions: Record<number, string> = {
 };
 const inchEquivalent = (mm: number) => inchFractions[mm] ?? `${(mm / 25.4).toFixed(2)}"`;
 
+// Weight per foot (lb/ft) derived from the metric kg/m value: 1 kg/m ≈ 0.67197 lb/ft (2.20462 ÷ 3.28084).
+const KG_M_TO_LB_FT = 0.67197;
+
 const copy = isEn
   ? {
       thInch: 'INCH EQUIV.',
+      thKgm: 'WEIGHT (KG/M)',
+      thLbFt: 'WEIGHT (LB/FT)',
+      weightTitle: 'Weight per metre (kg/m) and weight per foot (lb/ft)',
+      weightBody: 'Every row in the tables above gives the rope mass per unit length two ways: weight per metre in kilograms per metre (kg/m) and weight per foot in pounds per foot (lb/ft). Weight per metre is the ISO 2408 / metric reference used for total rope mass and sheave loading; weight per foot is the value used with imperial drawings and US catalogues. Both figures describe the bare rope only — terminations, slings and fittings add weight.',
+      weightConvert: 'Conversion: 1 kg/m ≈ 0.67197 lb/ft (kg/m × 2.20462 ÷ 3.28084) and 1 lb/ft ≈ 1.48816 kg/m. Each lb/ft value shown is calculated from the metric kg/m value with that factor and rounded to two decimals, so it is a unit conversion rather than an independent imperial product rating.',
       measureTitle: 'How to measure rope diameter',
       measureBody: 'Measure across the circle with a rope calliper: place the jaws across the full circular cross-section, at right angles to the rope axis, on a straight section and at several points. Use the nominal diameter—not a worn measurement—for chart and calculator sizing.',
       sizingRule: 'Construction and nominal diameter go together. Specify “12 mm 6×19 IWRC”, never “12 mm” alone: at a given diameter, construction determines the tabulated breaking load and weight.',
@@ -48,6 +56,11 @@ const copy = isEn
     }
   : {
       thInch: '英寸等效值',
+      thKgm: '每米重量 (KG/M)',
+      thLbFt: '每英尺重量 (LB/FT)',
+      weightTitle: '每米重量（kg/m）与每英尺重量（lb/ft）',
+      weightBody: '上表每一行同时给出钢丝绳单位长度质量：每米重量以千克每米（kg/m）表示，每英尺重量以磅每英尺（lb/ft）表示。每米重量是 ISO 2408 / 公制体系的基准值，用于计算整绳质量与滑轮受力；每英尺重量便于与英制图纸和美国供应商样本对照。两者均仅指裸绳质量，端接、吊索与配件质量需另行计入。',
+      weightConvert: '换算关系：1 kg/m ≈ 0.67197 lb/ft（kg/m × 2.20462 ÷ 3.28084），1 lb/ft ≈ 1.48816 kg/m。表中 lb/ft 数值均由公制 kg/m 数值按该系数换算并保留两位小数，属单位换算结果，并非独立的英制产品额定值。',
       measureTitle: '如何测量钢丝绳直径',
       measureBody: '用钢丝绳卡尺沿圆圈方向测量：卡爪横跨完整圆形截面，并与钢丝绳轴线垂直，在较直的绳段上选择多个位置读数。用于查表和计算时应采用公称直径，而不是磨损后的实测直径。',
       sizingRule: '结构必须与公称直径一起确定，例如应写“12 mm 6×19 IWRC”，不能只写“12 mm”；同一公称直径下，结构决定表中的破断拉力与重量。',
@@ -88,17 +101,23 @@ const constructions = [
           <div class="overflow-x-auto">
             <table class="spec-table">
               <thead>
-                <tr><th>{t.charts.thDia}</th><th>{copy.thInch}</th><th>{t.charts.thBreak}</th><th>{t.charts.thKgm}</th></tr>
+                <tr><th>{t.charts.thDia}</th><th>{copy.thInch}</th><th>{t.charts.thBreak}</th><th>{copy.thKgm}</th><th>{copy.thLbFt}</th></tr>
               </thead>
               <tbody>
                 {WIRE_ROPES.filter((r) => r.construction === c.key).map((r) => (
-                  <tr><td>{r.diameter_mm}</td><td>{inchEquivalent(r.diameter_mm)}</td><td>{r.breaking_load_tonnes.toFixed(1)}</td><td>{r.weight_kg_per_m.toFixed(2)}</td></tr>
+                  <tr><td>{r.diameter_mm}</td><td>{inchEquivalent(r.diameter_mm)}</td><td>{r.breaking_load_tonnes.toFixed(1)}</td><td>{r.weight_kg_per_m.toFixed(2)}</td><td>{(r.weight_kg_per_m * KG_M_TO_LB_FT).toFixed(2)}</td></tr>
                 ))}
               </tbody>
             </table>
           </div>
         </div>
       ))}
+    </div>
+
+    <div class="panel p-6 lg:p-8 reveal">
+      <h2 class="text-lg font-bold text-[#f45500]">{copy.weightTitle}</h2>
+      <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">{copy.weightBody}</p>
+      <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">{copy.weightConvert}</p>
     </div>
 
     <div class="panel p-6 lg:p-8 reveal">

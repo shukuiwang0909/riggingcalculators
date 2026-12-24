@@ -13,7 +13,7 @@
 ## Reference Charts
 
 - [Shackle Size Chart](https://riggingcalculators.com/en/charts/shackle-size-chart/): Complete capacity and dimension table for Crosby G-209, G-2130, and S-209 shackles. Covers WLL 0.5 t – 120 t across 19 sizes (1/4" – 4"). Includes pin diameter (mm) and approximate weight (kg).
-- [Wire Rope Size Chart](https://riggingcalculators.com/en/charts/wire-rope-size-chart/): Breaking load (tonnes) and weight per metre (kg/m) for 6×19 IWRC, 6×36 IWRC, and 6×7 FC wire rope in diameters 6–40 mm. Based on ISO 2408, EIPS grade 1960 N/mm².
+- [Wire Rope Size Chart](https://riggingcalculators.com/en/charts/wire-rope-size-chart/): Breaking load (tonnes), weight per metre (kg/m) and weight per foot (lb/ft) for 6×19 IWRC, 6×36 IWRC, and 6×7 FC wire rope in diameters 6–40 mm. Based on ISO 2408, EIPS grade 1960 N/mm². 1 kg/m ≈ 0.67197 lb/ft.
 - [Sling Capacity Chart](https://riggingcalculators.com/en/charts/sling-capacity-chart/): EN 1492-1 colour-coded flat web sling WLL table (1 t – 10 t: violet/green/yellow/grey/red/brown/blue/orange) with tension factor multipliers at 4 standard angles.
 - [SWL Quick Reference Chart](https://riggingcalculators.com/en/charts/swl-chart/): Safe Working Load quick-reference for common rigging hardware including shackles, wire rope slings, chain slings, and web slings at key working angles.
 
