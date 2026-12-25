@@ -1,0 +1,177 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getDict } from '../../../i18n/ui';
+import { article, faqPage, breadcrumb } from '../../../lib/jsonld';
+
+const lang = 'en' as const;
+const t = getDict(lang);
+const path = '/en/guides/how-to-calculate-sling-length/';
+const DATE = '2026-12-25';
+
+const meta = {
+  title: 'How to Calculate Sling Length & Leg Tension: Formulas and Examples',
+  description: 'Learn how to calculate sling length from reach and sling tension per leg using vertical or horizontal angles, with worked four-leg and two-leg lifting examples.',
+};
+
+const faqItems = [
+  {
+    q: 'How do I calculate sling length from hook height and reach?',
+    a: 'For a straight leg, sling length L equals the square root of vertical hook height H squared plus horizontal reach R squared. Equivalently, L = H divided by the cosine of the angle from vertical, or L = R divided by the sine of the angle from horizontal.',
+  },
+  {
+    q: 'What is the tension in each leg of a four-leg sling?',
+    a: 'For an ideal symmetric four-leg sling, tension per leg equals the load divided by four times the cosine of the leg angle from vertical. A 12 t load with legs 60° from vertical produces 6 t tension per leg.',
+  },
+  {
+    q: 'Does angle from vertical give the same tension as angle from horizontal?',
+    a: 'Yes, when converted correctly. The two angles add to 90°, so cos of angle from vertical equals sin of angle from horizontal. A 60° angle from vertical is a 30° angle from horizontal.',
+  },
+];
+
+const jsonLd = [
+  article(meta.title, meta.description, path, lang, DATE),
+  faqPage(faqItems),
+  breadcrumb([
+    { name: t.nav.home, path: '/en/' },
+    { name: 'How to Calculate Sling Length', path },
+  ]),
+];
+---
+
+<Base lang={lang} title={meta.title} description={meta.description} path={path} jsonLd={jsonLd}>
+  <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+    <nav class="micro mb-8 flex items-center gap-2 no-print" aria-label="Breadcrumb">
+      <a href="/en/" class="hover:text-[#f27e40] transition-colors">Home</a>
+      <span aria-hidden="true">›</span>
+      <span class="!text-[#9d9d9d]">Guides</span>
+      <span aria-hidden="true">›</span>
+      <span class="!text-[#9d9d9d] truncate">Sling Length</span>
+    </nav>
+
+    <header class="mb-10 reveal">
+      <div class="inline-flex items-center gap-2.5 border border-[#f45500]/40 bg-[#f45500]/10 rounded-full px-4 py-1.5 mb-6">
+        <span class="pulse-dot"></span>
+        <span class="micro !text-[#f27e40]">RIGGING GUIDE · SLING LENGTH</span>
+      </div>
+      <h1 class="display text-4xl sm:text-5xl text-white mb-5">How to Calculate Sling Length</h1>
+      <p class="text-[#9d9d9d] leading-relaxed mb-5">To calculate sling length, combine the hook height with the horizontal reach of each leg. The sling must also carry enough tension at the resulting angle—not just reach from the hook to the lifting point.</p>
+      <div class="flex items-center gap-4 text-sm text-[#5c5c5c]">
+        <time datetime={DATE}>{DATE}</time>
+        <span>·</span>
+        <span>7 min read</span>
+      </div>
+    </header>
+
+    <div class="panel border-l-4 border-[#f45500] p-6 mb-10 reveal">
+      <div class="micro text-[#f27e40] mb-2">QUICK ANSWER</div>
+      <p class="text-white font-semibold leading-relaxed">Sling length L = √(H² + R²), where H is the vertical height from the load's lift points to the hook and R is the horizontal distance (reach) from the load centreline to a lift point. Tension per leg = W ÷ (n × cos α), where n is the number of legs and α is the angle from vertical.</p>
+    </div>
+
+    <div class="space-y-10 reveal">
+      <section>
+        <h2 class="display text-2xl text-white mb-4">Sling tension formula: both angle conventions</h2>
+        <p class="text-[#9d9d9d] leading-relaxed mb-4">For a symmetric multi-leg bridle with an evenly shared load, divide the total load W by the number of effective legs n, then divide by the cosine of the angle α measured from vertical:</p>
+        <div class="panel p-6 mb-4 mono text-sm sm:text-base text-heading overflow-x-auto">
+          Tension per leg T = W / (n × cos α)&nbsp;&nbsp;(α from vertical)
+        </div>
+        <p class="text-[#9d9d9d] leading-relaxed mb-4">If your angle β is measured from horizontal instead, use sine. Because α = 90° − β, cos α = sin β:</p>
+        <div class="panel p-6 mb-4 mono text-sm sm:text-base text-heading overflow-x-auto">
+          Tension per leg T = W / (n × sin β)&nbsp;&nbsp;(β from horizontal)
+        </div>
+        <p class="text-[#9d9d9d] leading-relaxed">For example, 60° from vertical is 30° from horizontal. In either convention the tension factor is 1 ÷ 0.5 = 2, so each leg's tension is twice its share of a vertical single-leg load. Use the <a href="/en/sling-angle-calculator/" class="text-[#f27e40] underline decoration-[#f45500] underline-offset-4 hover:text-[#f45500] transition-colors">sling angle calculator</a> to check your own geometry.</p>
+      </section>
+
+      <section>
+        <h2 class="display text-2xl text-white mb-4">Worked example 1: 12 t on four legs at 60° from vertical</h2>
+        <ol class="space-y-3 text-[#9d9d9d] list-decimal pl-6">
+          <li>Total load W = 12 t and nominal number of legs n = 4.</li>
+          <li>Angle from vertical α = 60°, so cos 60° = 0.5.</li>
+          <li>Tension per leg T = 12 ÷ (4 × 0.5) = 12 ÷ 2 = <strong class="text-white">6 t</strong>.</li>
+          <li>In horizontal-angle terms, β = 30° and sin 30° = 0.5, giving the same result: 12 ÷ (4 × 0.5) = <strong class="text-white">6 t per leg</strong>.</li>
+        </ol>
+        <p class="text-[#9d9d9d] leading-relaxed mt-4">Each leg is therefore carrying twice the 3 t vertical share it would carry in an ideal four-vertical-leg arrangement. Select a sling with suitable rated capacity after applying the relevant hitch, angle and sling-standard rules; compare straight, choker and basket ratings in the <a href="/en/charts/sling-capacity-chart/" class="text-[#f27e40] underline decoration-[#f45500] underline-offset-4 hover:text-[#f45500] transition-colors">sling capacity chart</a>.</p>
+      </section>
+
+      <section>
+        <h2 class="display text-2xl text-white mb-4">Worked example 2: 8 t on two legs at 45° from vertical</h2>
+        <ol class="space-y-3 text-[#9d9d9d] list-decimal pl-6">
+          <li>Total load W = 8 t and number of legs n = 2.</li>
+          <li>Angle from vertical α = 45°, so cos 45° ≈ 0.7071. This is β = 45° from horizontal, where sin 45° ≈ 0.7071.</li>
+          <li>Tension per leg T = 8 ÷ (2 × 0.7071) = 8 ÷ 1.4142 ≈ <strong class="text-white">5.657 t</strong> (about 5.66 t).</li>
+        </ol>
+        <p class="text-[#9d9d9d] leading-relaxed mt-4">The angle increases leg tension from a 4 t vertical share to approximately 5.66 t. Always confirm the load's centre of gravity and lift-point arrangement before assuming the legs share equally.</p>
+      </section>
+
+      <section>
+        <h2 class="display text-2xl text-white mb-4">Setting out sling length from reach</h2>
+        <p class="text-[#9d9d9d] leading-relaxed mb-4">Set the required headroom first, then work out each leg's horizontal reach from the lifting-point layout. For a symmetric round lift, reach R is the radial distance from the load centre to each lift point—not the full distance across the load. H is the vertical distance from the plane of the lift points to the hook or master-link bearing point.</p>
+        <ul class="space-y-3 text-[#9d9d9d] list-disc pl-6">
+          <li><strong class="text-white">From H and R:</strong> L = √(H² + R²).</li>
+          <li><strong class="text-white">From desired angle α from vertical and H:</strong> R = H × tan α and L = H ÷ cos α.</li>
+          <li><strong class="text-white">From desired angle β from horizontal and R:</strong> H = R × tan β and L = R ÷ sin β.</li>
+        </ul>
+
+        <div class="panel p-6 mt-6">
+          <h3 class="display text-xl text-white mb-3">Setting-out example: 1.5 m reach and 60° from vertical</h3>
+          <p class="text-[#9d9d9d] leading-relaxed">Choose a target angle of α = 60° from vertical (β = 30° from horizontal) with reach R = 1.5 m. Hook height H = R × tan 60° = 1.5 × 1.7321 ≈ 2.598 m. Straight leg length L = √(2.598² + 1.5²) = √(6.75 + 2.25) = √9.00 = 3.00 m per straight leg, measured between bearing points before fitting allowances.</p>
+          <p class="text-[#9d9d9d] leading-relaxed mt-3">Cross-check the angle from those figures: tan α = R ÷ H = 1.5 ÷ 2.598 ≈ 0.577, giving α ≈ 30° from vertical, which is β ≈ 60° from horizontal. A small change in reach or hook height therefore moves the leg angle — and the tension factor — a long way.</p>
+          <ul class="space-y-3 text-[#9d9d9d] list-disc pl-6 mt-4">
+            <li><strong class="text-white">Angle α from vertical:</strong> H = R ÷ tan α, and L = H ÷ cos α = R ÷ sin α.</li>
+            <li><strong class="text-white">Angle β from horizontal:</strong> H = R × tan β, and L = R ÷ cos β = H ÷ sin β.</li>
+          </ul>
+          <p class="text-[#9d9d9d] leading-relaxed mt-4">At 60° from vertical (β = 30°) the same 1.5 m reach needs H = 1.5 ÷ tan 60° ≈ 0.866 m and gives L = 1.5 ÷ sin 60° ≈ 1.732 m. The legs are shorter, but the tension factor becomes 1 ÷ sin 30° = 2.0, so only half of the sling's straight-lift WLL is usable at that angle.</p>
+        </div>
+
+        <div class="panel border-l-4 border-[#f45500] p-6 mt-6">
+          <div class="micro text-[#f27e40] mb-2">ALLOWANCES</div>
+          <p class="text-[#9d9d9d] leading-relaxed text-sm">The straight-line length L is measured between bearing points — the hook or master-link bearing point and the pin or bow of the shackle at the lifting point. Add the length taken up by the master link, hook, shackle and any soft eye or splice. A basket hitch needs roughly twice the straight length plus the bend allowance around the load, and chain sling lengths are quoted along the load-bearing chain axis. If you are ordering slings, state the length and tolerance explicitly, then re-check the angle on site with the actual hardware fitted.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="display text-2xl text-white mb-4">Before you use the result</h2>
+        <ul class="space-y-3 text-[#9d9d9d] list-disc pl-6">
+          <li>Confirm the centre of gravity: the formula assumes a symmetric bridle where every leg takes an equal share.</li>
+          <li>Standards such as ASME B30.9 and EN 13414 treat a four-leg sling as two legs sharing the load unless the load distribution is proven, so a four-leg bridle is not automatically twice as strong as a two-leg one.</li>
+          <li>Keep the leg angle at 30° or more from horizontal; below that the tension rises sharply and the lift should be re-planned, usually with a spreader beam.</li>
+          <li>Add the weight of slings, shackles and any beam to the load when checking crane or hoist capacity, and deduct that rigging weight from the rated capacity.</li>
+          <li>Use measured values from the actual lift, not drawing dimensions, and have a qualified rigger or lifting engineer sign off the plan.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="display text-2xl text-white mb-4">Related tools and reading</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <a href="/en/sling-angle-calculator/" class="panel panel-hover p-5 block">
+            <div class="micro text-[#f27e40] mb-1">CALCULATOR</div>
+            <div class="font-semibold text-white mb-1">Sling Angle Calculator</div>
+            <p class="text-sm text-[#9d9d9d] leading-relaxed">Enter load, leg count and angle to get tension per leg and the horizontal squeeze force.</p>
+          </a>
+          <a href="/en/charts/sling-capacity-chart/" class="panel panel-hover p-5 block">
+            <div class="micro text-[#f27e40] mb-1">CHART</div>
+            <div class="font-semibold text-white mb-1">Sling Capacity Chart</div>
+            <p class="text-sm text-[#9d9d9d] leading-relaxed">Straight, choker and basket WLL by webbing sling width and colour, plus chain sling ratings.</p>
+          </a>
+        </div>
+        <p class="text-[#9d9d9d] leading-relaxed mt-4">Deciding whether the angle is workable at all? Read <a href="/en/blog/sling-angle-vs-spreader-beam/" class="text-[#f27e40] underline decoration-[#f45500] underline-offset-4 hover:text-[#f45500] transition-colors">sling angle vs spreader beam</a>.</p>
+      </section>
+
+      <section>
+        <h2 class="display text-2xl text-white mb-6">Frequently Asked Questions</h2>
+        <div class="space-y-px border border-[#1e1e1e]">
+          {faqItems.map((f) => (
+            <details class="group bg-[#0a0a0a] p-6">
+              <summary class="flex items-center justify-between cursor-pointer list-none">
+                <span class="font-semibold text-white group-hover:text-[#f27e40] transition-colors pr-6">{f.q}</span>
+                <span class="faq-plus mono text-[#f45500] text-xl shrink-0" aria-hidden="true">+</span>
+              </summary>
+              <p class="mt-4 text-[#9d9d9d] leading-relaxed text-sm">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <p class="text-xs text-[#5c5c5c] border-t border-[#1e1e1e] pt-6">{t.common.disclaimer}</p>
+    </div>
+  </article>
+</Base>
