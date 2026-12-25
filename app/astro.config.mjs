@@ -8,6 +8,10 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        return pathname !== '/' && !pathname.endsWith('.xml');
+      },
       i18n: {
         defaultLocale: 'en',
         locales: { en: 'en', zh: 'zh-CN' },
