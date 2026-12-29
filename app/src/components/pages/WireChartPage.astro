@@ -44,6 +44,7 @@ const copy = isEn
       thInch: 'INCH EQUIV.',
       thKgm: 'WEIGHT (KG/M)',
       thLbFt: 'WEIGHT (LB/FT)',
+      thWll: 'WLL 5:1 (T)',
       weightTitle: 'Weight per metre (kg/m) and weight per foot (lb/ft)',
       weightBody: 'Every row in the tables above gives the rope mass per unit length two ways: weight per metre in kilograms per metre (kg/m) and weight per foot in pounds per foot (lb/ft). Weight per metre is the ISO 2408 / metric reference used for total rope mass and sheave loading; weight per foot is the value used with imperial drawings and US catalogues. Both figures describe the bare rope only — terminations, slings and fittings add weight.',
       weightConvert: 'Conversion: 1 kg/m ≈ 0.67197 lb/ft (kg/m × 2.20462 ÷ 3.28084) and 1 lb/ft ≈ 1.48816 kg/m. Each lb/ft value shown is calculated from the metric kg/m value with that factor and rounded to two decimals, so it is a unit conversion rather than an independent imperial product rating.',
@@ -58,6 +59,7 @@ const copy = isEn
       thInch: '英寸等效值',
       thKgm: '每米重量 (KG/M)',
       thLbFt: '每英尺重量 (LB/FT)',
+      thWll: 'WLL 5:1 (吨)',
       weightTitle: '每米重量（kg/m）与每英尺重量（lb/ft）',
       weightBody: '上表每一行同时给出钢丝绳单位长度质量：每米重量以千克每米（kg/m）表示，每英尺重量以磅每英尺（lb/ft）表示。每米重量是 ISO 2408 / 公制体系的基准值，用于计算整绳质量与滑轮受力；每英尺重量便于与英制图纸和美国供应商样本对照。两者均仅指裸绳质量，端接、吊索与配件质量需另行计入。',
       weightConvert: '换算关系：1 kg/m ≈ 0.67197 lb/ft（kg/m × 2.20462 ÷ 3.28084），1 lb/ft ≈ 1.48816 kg/m。表中 lb/ft 数值均由公制 kg/m 数值按该系数换算并保留两位小数，属单位换算结果，并非独立的英制产品额定值。',
@@ -68,6 +70,10 @@ const copy = isEn
       calculatorBefore: '选定直径和结构后，可使用',
       calculatorAfter: '换算破断拉力与 WLL。',
     };
+
+const calcBase = p(lang, TOOL_PATHS.rope);
+const calcPrefill28 = `${calcBase}?diameter=28&construction=6x19&sf=5`;
+const calcPrefill32 = `${calcBase}?diameter=32&construction=6x19&sf=5`;
 
 const constructions = [
   { key: '6x19' as const, name: '6×19 IWRC', desc: t.rope.c1d },
@@ -101,11 +107,11 @@ const constructions = [
           <div class="overflow-x-auto">
             <table class="spec-table">
               <thead>
-                <tr><th>{t.charts.thDia}</th><th>{copy.thInch}</th><th>{t.charts.thBreak}</th><th>{copy.thKgm}</th><th>{copy.thLbFt}</th></tr>
+                <tr><th>{t.charts.thDia}</th><th>{copy.thInch}</th><th>{t.charts.thBreak}</th><th>{copy.thWll}</th><th>{copy.thKgm}</th><th>{copy.thLbFt}</th></tr>
               </thead>
               <tbody>
                 {WIRE_ROPES.filter((r) => r.construction === c.key).map((r) => (
-                  <tr><td>{r.diameter_mm}</td><td>{inchEquivalent(r.diameter_mm)}</td><td>{r.breaking_load_tonnes.toFixed(1)}</td><td>{r.weight_kg_per_m.toFixed(2)}</td><td>{(r.weight_kg_per_m * KG_M_TO_LB_FT).toFixed(2)}</td></tr>
+                  <tr><td>{r.diameter_mm}</td><td>{inchEquivalent(r.diameter_mm)}</td><td>{r.breaking_load_tonnes.toFixed(1)}</td><td>{(r.breaking_load_tonnes / 5).toFixed(2)}</td><td>{r.weight_kg_per_m.toFixed(2)}</td><td>{(r.weight_kg_per_m * KG_M_TO_LB_FT).toFixed(2)}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -113,6 +119,75 @@ const constructions = [
         </div>
       ))}
     </div>
+
+    {isEn && (
+      <>
+        <div class="panel p-6 lg:p-8 reveal">
+          <h2 class="text-lg font-bold text-[#f45500]">WLL column: breaking load ÷ 5 (ASME B30.9), diameter by diameter</h2>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            The new WLL column is the tabulated minimum breaking load divided by 5:1, the general-lifting design factor for wire rope slings in ASME B30.9-2021 (5:1 minimum; some specialized equipment uses 3.5:1 and critical lifts may require 10:1). The breaking loads in the tables above are the ISO 2408:2017 minimum breaking load table values for 1960 N/mm² (EIPS) rope, in tonnes (t); the WLL column is therefore in tonnes (t) at a 5:1 factor. Formula: WLL (t) = MBL (t) ÷ 5. Column units are: diameter in millimetres with inch equivalents; MBL in tonnes; WLL in tonnes at 5:1; weight in kg/m and lb/ft. The WLL column is rope-only: it does not include termination efficiency, hitch type, bend loss, side loading or dynamic effects.
+          </p>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            Required inputs are the nominal diameter, construction, rope grade or certificate and design factor. This table is a reference for 1960 N/mm² (EIPS) rope only; if the certificate shows a lower MBL or a different grade, use the certificate. Derived values are the WLL (MBL ÷ 5) and the lb/ft weight (kg/m × 0.67197). If a construction has no row at a diameter, no result is produced: the calculator reports the available diameters rather than inventing a value.
+          </p>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            Independently check one row: a 16 mm 6×19 IWRC rope has MBL 16.4 t, so WLL = 16.4 ÷ 5 = 3.28 t. A 28 mm 6×19 IWRC row gives 49.5 ÷ 5 = 9.9 t, and a 32 mm row gives 65.0 ÷ 5 = 13.0 t. These are arithmetic readings from the ISO 2408 table above, not product-specific guarantees.
+          </p>
+        </div>
+
+        <div class="panel p-6 lg:p-8 reveal">
+          <h2 class="text-lg font-bold text-white">Worked example: 10 t lift — 28 mm 6×19 IWRC is only 9.9 t WLL, so move up to 32 mm (13.0 t)</h2>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            For a 10 t vertical, single-leg rope-only lift at 5:1, 28 mm 6×19 IWRC does not pass: 49.5 t MBL ÷ 5 = 9.9 t WLL, which is 0.1 t short of the 10 t load. The next standard diameter in the table, 32 mm 6×19 IWRC, gives 65.0 t ÷ 5 = 13.0 t WLL and passes with 3.0 t margin. Do not interpolate a diameter between 28 mm and 32 mm, and do not round 9.9 t up to 10 t.
+          </p>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            Required inputs: load 10 t, design factor 5:1, vertical single leg, rope-only. If the assembly has an 85% efficient termination, use assembly WLL = MBL × 0.85 ÷ 5: 28 mm gives 49.5 × 0.85 ÷ 5 = 8.415 t (fails); 32 mm gives 65.0 × 0.85 ÷ 5 = 11.05 t (passes). If the lift is multi-leg or angled, calculate tension per leg first, compare that tension with the rope-only WLL, and still apply termination efficiency. The WLL column is not a substitute for the finished sling rating.
+          </p>
+        </div>
+
+        <div class="panel p-6 lg:p-8 reveal">
+          <h2 class="text-lg font-bold text-white">16 mm in two constructions: 6×19 at 16.4 t vs 6×36 at 15.2 t — how to choose</h2>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            At the same 16 mm diameter, 6×19 IWRC has the higher MBL: 16.4 t, giving 3.28 t WLL at 5:1. 6×36 IWRC is listed at 15.2 t MBL, giving 3.04 t WLL — 0.24 t, or about 7.3%, less. If the duty needs flexibility and repeated bending over sheaves, choose 6×36 only if 3.04 t rope-only capacity covers the required per-leg tension after termination efficiency; otherwise go to the next tabulated 6×36 diameter (18 mm) and read its own row. If the rope runs mostly straight or over large sheaves and abrasion resistance matters, 6×19 at 16.4 t is the better fit.
+          </p>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            Construction does not change the diameter, but it changes the tabulated MBL and the bending-fatigue behaviour. Do not substitute 6×36 for 6×19 by assuming equal strength, and do not substitute 6×19 for 6×36 where sheave size or cycle count calls for a more flexible rope. Required inputs are diameter, construction, grade, termination and duty; derived WLLs are 16.4 ÷ 5 = 3.28 t and 15.2 ÷ 5 = 3.04 t. Check the difference: 3.28 − 3.04 = 0.24 t; 0.24 ÷ 3.28 = 7.3%.
+          </p>
+        </div>
+
+        <div class="panel p-6 lg:p-8 reveal">
+          <h2 class="text-lg font-bold text-white">Rope-end efficiency 80–90%: the reduction and when you must go one size larger</h2>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            Termination efficiency applies to the rope's MBL before the 5:1 factor: assembly WLL = MBL × efficiency ÷ 5. For hand-spliced or clipped eyes, a planning range of 80–90% is common; properly made sockets can retain more, and 80–90% is not a universal rating. At 16 mm 6×19 IWRC (MBL 16.4 t), rope-only WLL is 3.28 t; at 90% it is 16.4 × 0.90 ÷ 5 = 2.952 t (about 2.95 t), at 85% it is 16.4 × 0.85 ÷ 5 = 2.788 t (about 2.79 t), and at 80% it is 16.4 × 0.80 ÷ 5 = 2.624 t (about 2.62 t). A 3.0 t load therefore fails even at 90% on 16 mm, so you must step up one size to 18 mm and verify its tabulated row. For a 2.7 t load, 80% (2.62 t) fails, while 85% (2.79 t) passes only if the termination certificate supports 85%.
+          </p>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            Efficiency basis: use the termination manufacturer's or a qualified person's efficiency for the exact eye, splice, socket, clip pattern, rope grade and diameter. If the efficiency is unknown, do not derive a lifting result from the rope-only WLL. Rounding rule: do not interpolate between diameters. Round the usable WLL down to the next lower tabulated diameter and compare that value with the load; if the load exceeds the rounded-down value, move up to the next available diameter. In practice, capacity between two diameters is rounded down, never up, and the selected rope is the next size that meets the load.
+          </p>
+        </div>
+
+        <div class="panel p-6 lg:p-8 reveal">
+          <h2 class="text-lg font-bold text-white">Take this rope's diameter and construction into the wire rope capacity calculator</h2>
+          <div class="flex flex-wrap gap-3 mt-4 no-print">
+            <a href={calcPrefill28} class="btn-safety !py-2.5 !px-5 text-sm">Open calculator: 28 mm 6×19 IWRC (5:1) →</a>
+            <a href={calcPrefill32} class="btn-safety !py-2.5 !px-5 text-sm">Open calculator: 32 mm 6×19 IWRC (5:1) →</a>
+            <a href={p(lang, TOOL_PATHS.rope)} class="btn-ghost !py-2.5 !px-5 text-sm">Open calculator without prefill →</a>
+          </div>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-4">
+            The calculator reads the diameter, construction and safety factor from the link query string, looks up the matching tabulated MBL and divides it by the selected safety factor. The 28 mm 6×19 link opens with diameter 28, construction 6×19 and safety factor 5 and returns MBL 49.5 t and WLL 9.90 t; the 32 mm link returns 65.0 t and 13.00 t. If a diameter or construction has no row, the calculator shows an error and returns no derived result; submitting a different valid pair replaces the previous result rather than appending to it. The calculator does not apply termination efficiency — apply the Section 4 reduction separately.
+          </p>
+        </div>
+
+        <div class="panel p-6 lg:p-8 reveal">
+          <h2 class="text-lg font-bold text-white">Inch equivalents: reading 1/2" ≈ 12 mm and other common sizes</h2>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            Inch and millimetre wire rope sizes are mathematical conversions, not automatic product substitutions: multiply inches by 25.4 to get millimetres, or divide millimetres by 25.4 to get inches. 1/2" = 12.7 mm, so the common reading 1/2" ≈ 12 mm is an approximation to the nearest standard metric step; the chart's 12 mm row shows 1/2". 5/8" = 15.875 mm ≈ 16 mm; 1-1/8" = 28.575 mm ≈ 28 mm; and 1-1/4" = 31.75 mm ≈ 32 mm. Other rows use exact two-decimal conversions where no common fraction applies (for example, 20 mm = 0.79").
+          </p>
+          <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed mt-3">
+            Use the conversion only to match a drawing to a chart row, then confirm the actual diameter with a rope calliper and use the purchased rope's certificate for MBL. Required inputs are the actual nominal diameter and construction; the inch equivalent and WLL are derived reference values. Wire rope sizes mm and inches are listed side by side in the tables above so you can read either column without converting twice. If the measured diameter is worn or oval, do not substitute the nearest inch fraction for the nominal size.
+          </p>
+        </div>
+      </>
+    )}
 
     <div class="panel p-6 lg:p-8 reveal">
       <h2 class="text-lg font-bold text-[#f45500]">{copy.weightTitle}</h2>
