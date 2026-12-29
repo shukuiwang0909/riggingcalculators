@@ -1,6 +1,6 @@
 ---
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS, GUIDE_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, GUIDE_PATHS, CHART_PATHS, BLOG_PATHS } from '../../i18n/paths';
 import { WIRE_ROPES } from '../../data/rigging';
 import type { Locale } from '../../config';
 import ChartHead from '../ChartHead.astro';
@@ -138,4 +138,22 @@ const constructions = [
 </section>
 
 <ToolShell lang={lang} section="faq" faqTitle={tp.faqTitle} faqItems={faq} />
+
+{isEn && (
+  <section class="pb-16 lg:pb-20 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="panel p-6 lg:p-8 reveal">
+        <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed">
+          Matching the rope to its end fitting? Compare pin diameters and working load limits in the{' '}
+          <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline underline-offset-4">shackle size chart</a>.{' '}
+          For shackle model selection and inspection notes, see the{' '}
+          <a href={p(lang, BLOG_PATHS.index)} class="text-[#f45500] underline underline-offset-4">shackle selection guide on our rigging blog</a>.{' '}
+          Rigging with slings instead of rope? Use the{' '}
+          <a href={p(lang, CHART_PATHS.swl)} class="text-[#f45500] underline underline-offset-4">SWL chart for chain and webbing slings</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+)}
+
 <ToolShell lang={lang} section="cta" />
