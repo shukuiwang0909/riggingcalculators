@@ -1,6 +1,6 @@
 ---
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS, BLOG_PATHS } from '../../i18n/paths';
 import { SHACKLES, fmtSize } from '../../data/rigging';
 import type { Locale } from '../../config';
 import ChartHead from '../ChartHead.astro';
@@ -64,4 +64,20 @@ const groups = [
 </section>
 
 <ToolShell lang={lang} section="faq" faqTitle={tp.faqTitle} faqItems={t.shackle.faqItems} />
+
+{lang === 'en' && (
+  <section class="pb-16 lg:pb-20 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="panel p-6 lg:p-8 reveal">
+        <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed">
+          Need help choosing between screw pin and bolt type? Read the{' '}
+          <a href={p(lang, BLOG_PATHS.index)} class="text-[#f45500] underline underline-offset-4">shackle selection guide on our rigging blog</a>{' '}
+          for model selection, inspection and side-loading guidance. For complete working load limits across chain, webbing and wire rope slings, use the{' '}
+          <a href={p(lang, CHART_PATHS.swl)} class="text-[#f45500] underline underline-offset-4">SWL chart for chain and webbing slings</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+)}
+
 <ToolShell lang={lang} section="cta" />

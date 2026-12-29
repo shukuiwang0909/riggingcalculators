@@ -1,6 +1,6 @@
 ---
 import { getDict } from '../../i18n/ui';
-import { p, CHART_PATHS } from '../../i18n/paths';
+import { p, CHART_PATHS, BLOG_PATHS } from '../../i18n/paths';
 import type { Locale } from '../../config';
 import ChartHead from '../ChartHead.astro';
 import ToolShell from '../ToolShell.astro';
@@ -74,4 +74,20 @@ const rows = [
 </section>
 
 <ToolShell lang={lang} section="faq" faqTitle={tp.faqTitle} faqItems={t.faq.items} />
+
+{lang === 'en' && (
+  <section class="pb-16 lg:pb-20 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="panel p-6 lg:p-8 reveal">
+        <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed">
+          Looking for exact shackle dimensions and pin diameters? Open the{' '}
+          <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline underline-offset-4">shackle size chart</a>.{' '}
+          For help selecting and inspecting shackles in the field, read the{' '}
+          <a href={p(lang, BLOG_PATHS.index)} class="text-[#f45500] underline underline-offset-4">shackle selection guide on our rigging blog</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+)}
+
 <ToolShell lang={lang} section="cta" />
