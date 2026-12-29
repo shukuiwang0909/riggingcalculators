@@ -1,6 +1,6 @@
 ---
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS, CHART_PATHS, GUIDE_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS, GUIDE_PATHS, BLOG_PATHS } from '../../i18n/paths';
 import { SITE } from '../../config';
 import { SHACKLES, WIRE_ROPES, CHAIN_WLL, fmtSize } from '../../data/rigging';
 import type { Locale } from '../../config';
@@ -33,6 +33,12 @@ const content = {
     workflowAfter: 'before finalizing a lift plan.',
     updatedLabel: 'Content last reviewed',
     updated: '2026-12-11',
+    resourcesTitle: 'Rigging & lifting reference library',
+    resourcesIntro: 'Go deeper into rigging practice and working load limits with these reference pages.',
+    blogLink: 'Rigging & lifting blog articles',
+    blogDesc: 'Practical guidance on sling angles, shackle selection, wire rope WLL and inspection checklists.',
+    swlLink: 'SWL chart for chains and slings',
+    swlDesc: 'Safe working load and working load limit reference across common rigging components.',
   },
   zh: {
     intro: 'Rigging Calculators 提供卸扣选型、吊索角度张力、钢丝绳载荷、链条吊索 WLL 与吊车力矩五项免费工具，供起重工、驻地工程师与采购团队进行初步校核。工具参考 ASME B30.9、B30.26、ISO 2408 与 EN 818-2 公开数据，最终吊装方案请务必以制造商载荷表和合格起重人员的复核为准。',
@@ -54,6 +60,12 @@ const content = {
     workflowAfter: '确认钢丝绳 WLL，然后制定最终吊装方案。',
     updatedLabel: '内容最近复核日期',
     updated: '2026-12-11',
+    resourcesTitle: '吊装索具参考资料',
+    resourcesIntro: '通过这些参考页面深入了解吊装实践与额定工作载荷。',
+    blogLink: '吊装索具知识库文章',
+    blogDesc: '关于吊装角度、卸扣选型、钢丝绳 WLL 与检验清单的实用指南。',
+    swlLink: '链条与吊索 SWL 速查表',
+    swlDesc: '常用索具部件的安全工作载荷与额定工作载荷速查。',
   },
 }[lang];
 
@@ -272,6 +284,25 @@ const rope619 = WIRE_ROPES.filter((r) => r.construction === '6x19');
         </ul>
       </div>
     )}
+
+    <div class="mt-10 panel p-6 lg:p-8 reveal">
+      <h3 class="display text-xl text-heading mb-2">{content.resourcesTitle}</h3>
+      <p class="text-sm text-muted leading-relaxed mb-5">{content.resourcesIntro}</p>
+      <ul class="grid sm:grid-cols-2 gap-4">
+        <li>
+          <a href={p(lang, BLOG_PATHS.index)} class="text-sm text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            {content.blogLink}
+          </a>
+          <span class="text-sm text-muted"> — {content.blogDesc}</span>
+        </li>
+        <li>
+          <a href={p(lang, CHART_PATHS.swl)} class="text-sm text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            {content.swlLink}
+          </a>
+          <span class="text-sm text-muted"> — {content.swlDesc}</span>
+        </li>
+      </ul>
+    </div>
   </div>
 </section>
 
