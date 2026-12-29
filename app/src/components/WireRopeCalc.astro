@@ -67,47 +67,112 @@ const L = {
   <p class="text-xs text-[#5c5c5c] mt-4 pt-4 border-t border-[#262626]">{t.common.disclaimer}</p>
 </div>
 
-<script is:inline define:vars={{ WIRE_ROPES, L, id }}>
+<script is:inline define:vars={{ WIRE_ROPES, L, id, lang }}>
   (function () {
     var root = document.getElementById(id);
     if (!root) return;
     var form = root.querySelector('.calc-form');
     var errEl = root.querySelector('.calc-error');
     var resEl = root.querySelector('.calc-result');
+    var specEl = root.querySelector('.r-spec');
+    var breakEl = root.querySelector('.r-break');
+    var wllEl = root.querySelector('.r-wll');
+    var wpmEl = root.querySelector('.r-wpm');
+    var sfEl = root.querySelector('.r-sf');
+    var warnEl = root.querySelector('.r-warn');
+    var MSG = {
+      needDia: lang === 'zh' ? '请输入大于 0 的钢丝绳直径。' : 'Enter a wire rope diameter greater than 0.',
+      badConstruction: lang === 'zh' ? '请选择有效的钢丝绳结构。' : 'Select a valid rope construction.'
+    };
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var d = parseFloat(form.diameter.value);
-      if (!d || d <= 0) return;
+    function clearResult() {
+      resEl.classList.add('hidden');
+      specEl.textContent = '';
+      breakEl.textContent = '';
+      wllEl.textContent = '';
+      wpmEl.textContent = '';
+      sfEl.textContent = '';
+      warnEl.textContent = '';
+      warnEl.classList.add('hidden');
+    }
+
+    function showError(message) {
+      clearResult();
+      errEl.textContent = message;
+      errEl.classList.remove('hidden');
+    }
+
+    function hideError() {
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+    }
+
+    function calculate(silent) {
+      var rawD = form.diameter.value;
+      var d = parseFloat(rawD);
+      if (!rawD || isNaN(d) || d <= 0) {
+        showError(MSG.needDia);
+        return false;
+      }
       var construction = form.construction.value;
+      if (construction !== '6x19' && construction !== '6x36' && construction !== '6x7') {
+        showError(MSG.badConstruction);
+        return false;
+      }
       var sf = parseFloat(form.sf.value);
+      if (!sf || sf <= 0) sf = 5;
       var rope = WIRE_ROPES.find(function (r) { return r.diameter_mm === d && r.construction === construction; });
       if (!rope) {
         var avail = [...new Set(WIRE_ROPES.filter(function (r) { return r.construction === construction; }).map(function (r) { return r.diameter_mm; }))].sort(function (a, b) { return a - b; });
-        errEl.textContent = L.noDataA + construction + L.noDataB + d + L.noDataC + avail.join(', ') + ' mm';
-        errEl.classList.remove('hidden');
-        resEl.classList.add('hidden');
-        return;
+        showError(L.noDataA + construction + L.noDataB + d + L.noDataC + avail.join(', ') + ' mm');
+        return false;
       }
-      errEl.classList.add('hidden');
+      hideError();
       var wll = rope.breaking_load_tonnes / sf;
-      root.querySelector('.r-spec').textContent = rope.diameter_mm + 'mm ' + rope.construction + ' ' + rope.core;
-      root.querySelector('.r-break').textContent = rope.breaking_load_tonnes.toFixed(1) + ' t';
-      root.querySelector('.r-wll').textContent = wll.toFixed(2) + ' t';
-      root.querySelector('.r-wpm').textContent = rope.weight_kg_per_m.toFixed(2) + ' kg/m';
-      root.querySelector('.r-sf').textContent = sf + ':1';
-      var warn = root.querySelector('.r-warn');
+      specEl.textContent = rope.diameter_mm + 'mm ' + rope.construction + ' ' + rope.core;
+      breakEl.textContent = rope.breaking_load_tonnes.toFixed(1) + ' t';
+      wllEl.textContent = wll.toFixed(2) + ' t';
+      wpmEl.textContent = rope.weight_kg_per_m.toFixed(2) + ' kg/m';
+      sfEl.textContent = sf + ':1';
       if (sf < 5) {
-        warn.textContent = L.warnSfA + sf + L.warnSfB;
-        warn.classList.remove('hidden');
+        warnEl.textContent = L.warnSfA + sf + L.warnSfB;
+        warnEl.classList.remove('hidden');
       } else {
-        warn.classList.add('hidden');
+        warnEl.textContent = '';
+        warnEl.classList.add('hidden');
       }
       resEl.classList.remove('hidden');
-      if (typeof gtag !== 'undefined') gtag('event', 'tool_complete', { tool_name: 'wire_rope_capacity_calculator', result_value: rope.breaking_load_tonnes, construction: construction, diameter_mm: d, page: location.pathname });
+      if (!silent && typeof gtag !== 'undefined') gtag('event', 'tool_complete', { tool_name: 'wire_rope_capacity_calculator', result_value: rope.breaking_load_tonnes, construction: construction, diameter_mm: d, page: location.pathname });
+      return true;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      calculate(false);
     });
 
-    root.querySelector('.r-recalc').addEventListener('click', function () { resEl.classList.add('hidden'); });
+    root.querySelector('.r-recalc').addEventListener('click', function () {
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+      clearResult();
+    });
     root.querySelector('.r-print').addEventListener('click', function () { window.print(); });
+
+    // Prefill from query string, e.g. ?diameter=28&construction=6x19&sf=5
+    var params = new URLSearchParams(window.location.search);
+    var pd = params.get('diameter');
+    var pc = params.get('construction');
+    var psf = params.get('sf');
+    var allowed = ['6x19', '6x36', '6x7'];
+    if (pd !== null) form.diameter.value = pd;
+    if (pc !== null && allowed.indexOf(pc) !== -1) form.construction.value = pc;
+    if (psf !== null && ['3.5', '5', '10'].indexOf(psf) !== -1) form.sf.value = psf;
+    if (pd !== null && pc !== null) {
+      if (allowed.indexOf(pc) === -1) {
+        showError(MSG.badConstruction);
+      } else {
+        calculate(true);
+      }
+    }
   })();
 </script>
