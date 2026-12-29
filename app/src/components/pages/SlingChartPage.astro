@@ -1,6 +1,6 @@
 ---
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS } from '../../i18n/paths';
 import { CHAIN_WLL, WEB_SLINGS } from '../../data/rigging';
 import type { Locale } from '../../config';
 import ChartHead from '../ChartHead.astro';
@@ -41,6 +41,13 @@ const widthByColor: Record<string, number> = {
   orange: 300,
 };
 
+const angleRows = [90, 60, 45, 30].map((angle) => {
+  const rad = (angle * Math.PI) / 180;
+  const share = 5 / 2;
+  const factor = 1 / Math.sin(rad);
+  return { angle, factor, tension: share * factor, squeeze: share / Math.tan(rad) };
+});
+
 const webCopy = {
   en: {
     width: 'WIDTH',
@@ -49,6 +56,52 @@ const webCopy = {
     calcLead: 'When the sling angle drops below 90°, use the',
     calcLabel: 'Sling Angle Calculator',
     calcTail: 'to calculate leg tension before selecting the sling WLL row.',
+    s1: {
+      h: 'Read it in one table: colour — width — vertical / choker / basket WLL (EN 1492-1)',
+      answer: 'Match the sewn colour band and width to one row, read the straight-lift WLL, then apply the hitch factor: choker ×0.8, basket ×2.0.',
+      p1: 'The flat woven webbing sling values below are rated working load limits (WLL) in tonnes (t) from EN 1492-1:2000+A1:2008, Table 5 (working load limits) and the colour identification table in the same standard. 1 t = 1,000 kg = 2,205 lb. Vertical, choker and basket are hitch ratings for the same sling, not extra capacity gained by changing the angle.',
+      source: 'Source: EN 1492-1:2000+A1:2008, Table 5 — WLL in tonnes (t) for flat woven webbing slings; colour code per the standard’s colour identification table. Vertical = 1.0 × WLL, choker = 0.8 × WLL, basket = 2.0 × WLL.',
+    },
+    s2: {
+      h: 'Worked example: 5 t load, 2 legs, 60° → 2.89 t per leg, select the 5 t red sling (150 mm)',
+      answer: 'A 5 t load on two legs at 60° from horizontal puts 2.89 t of tension in each leg; EN 1492-1’s two-leg mode factor then requires the 5 t red sling at 150 mm, not the 3 t yellow.',
+      steps: [
+        'Step 1 — leg tension. Vertical share per leg = 5 t ÷ 2 = 2.50 t. At 60° from horizontal the angle factor table gives a tension multiplier of 1 ÷ sin 60° = 1.155. Tension per leg = 2.50 t × 1.155 = 2.89 t. Check: 2.50 ÷ 0.8660 = 2.887 t, rounded to 2.89 t. Horizontal squeeze per leg = 2.50 t ÷ tan 60° = 1.44 t.',
+        'Step 2 — sling selection. EN 1492-1 rates multi-leg assemblies with banded mode factors: for two legs, M = 1.4 at 0–45° from vertical (45–90° from horizontal) and M = 1.0 at 45–60° from vertical (30–45° from horizontal). At 60° from horizontal the legs are 30° from vertical, so M = 1.4. Required single-leg WLL = 5 t ÷ 1.4 = 3.57 t.',
+        'Step 3 — compare standard rows. 3 t yellow gives 3 t × 1.4 = 4.2 t assembly WLL, below the 5 t load; 5 t red gives 5 t × 1.4 = 7.0 t ≥ 5 t. Result: 5 t red, 150 mm. Independent check: 5 ÷ 1.4 = 3.571 t; 3 × 1.4 = 4.20 t < 5 t; 5 × 1.4 = 7.00 t ≥ 5 t. The 2.89 t leg tension is below the red sling’s 5 t single-leg WLL, while the yellow row fails the EN assembly rating for this two-leg configuration.',
+      ],
+    },
+    s3: {
+      h: 'How leg tension changes as the angle drops from 90° to 60°, 45° and 30°',
+      answer: 'For the same 5 t load on two legs, tension per leg rises from 2.50 t at 90° to 2.89 t at 60°, 3.54 t at 45° and 5.00 t at 30°.',
+      p1: 'Formula: tension per leg = (total load ÷ legs) ÷ sin θ; horizontal squeeze per leg = (total load ÷ legs) ÷ tan θ, where θ is the angle from horizontal. Each row is independently checkable: 2.50 ÷ 0.7071 = 3.54 t at 45°, and 2.50 ÷ 0.5000 = 5.00 t at 30°.',
+      p2: 'The 30° row is the ASME B30.9 practical minimum; at that angle each leg carries twice its vertical share and the horizontal squeeze reaches 4.33 t per leg. The 5 t red sling has no margin at 30° (5.00 t tension against its 5 t single-leg WLL), so step up to the 6 t brown (180 mm) or change the rigging geometry with a spreader beam or longer legs. At 45° the 5 t red sling is still above the 3.54 t leg tension, but the horizontal squeeze of 2.50 t per leg must be checked against the load and attachment points.',
+      th: ['ANGLE FROM HORIZONTAL', 'TENSION MULTIPLIER', 'VERTICAL SHARE / LEG', 'TENSION / LEG', 'HORIZONTAL SQUEEZE / LEG'],
+      shareLabel: '2.50 t',
+    },
+    s4: {
+      h: 'Choker 0.8 and basket 2.0: when they apply and common misuses',
+      answer: 'Choker hitch is 0.8 × the straight-lift WLL because the sling grips itself; basket hitch is 2.0 × WLL only when both parts are vertical, parallel and equally loaded.',
+      p1: 'Choker (0.8): use when the sling passes around the load and through its own eye, with the choke closing on the webbing. The 0.8 factor assumes a normal choke angle (120° or more) and a sound, rounded choke point. A sharp edge, a choke angle below 120°, or a load that can slide out of the choke is outside that row — re-rate the hitch, add edge protection, or choose another hitch. Do not apply 0.8 to a basket or to a single-leg vertical lift.',
+      p2: 'Basket (2.0): use when the sling cradles the load with two parts supporting it. The 2.0 factor assumes both parts hang vertically, share the load equally, and the load is balanced. If the load is wide enough that the sling parts incline, derate for the angle; the factor is no longer 2.0. Do not count 2.0 when only one part carries the load, when the load can roll, or when a choker is used to close a basket.',
+      p3: 'Keep the mode factors separate from angle factors. A two-leg basket at 60° uses 2.0 for the basket hitch and then the 1.155 tension multiplier for the leg angle — not one combined guess. The commonest errors are treating choker as 1.0, treating basket as 2.0 regardless of balance, and comparing a calculated leg tension to the wrong hitch column.',
+    },
+    s5: {
+      h: 'Take the load, leg count and angle into the sling angle calculator (prefilled)',
+      linkLabel: 'Open the Sling Angle Calculator prefilled: 5 t, 2 legs, 60°, webbing sling →',
+      answer: 'Those inputs return 2.89 t tension per leg, a 1.155 tension factor and 1.44 t horizontal squeeze per leg.',
+      p1: 'The link sets load=5, legs=2, angle=60 and slingType=web in the URL. The calculator reads those query parameters on load and fills its required inputs; it derives nothing if load, legs or angle is missing or unknown. Edit any field and press Enter or the submit button — a valid calculation replaces the previous result, and an invalid value clears the panel instead of leaving a stale number. The same clear-then-replace behaviour is available by keyboard and by changing the query string on desktop and mobile.',
+      p2: 'Use the calculator result for the tension, then return to the table above and choose the first row whose angle-rated capacity is at least that tension. For webbing specifically, the EN 1492-1 assembly mode factor in section 2 still governs the final selection.',
+    },
+    s6: {
+      h: 'Chain sling and wire rope sling entry comparison',
+      answer: 'Use chain for hot, abrasive or sharp-edged loads that need length adjustment; use wire rope when you need high strength with more flexibility; use webbing for light, non-marring lifts.',
+      p1: 'Chain sling entry: Grade 80 / Grade 100 alloy chain, 6–26 mm, rated per EN 818-2 and ASME B30.9. Chain resists heat, abrasion and cutting, and can be shortened link by link; it is heavier and needs its own inspection regime. Open the chain sling WLL calculator and enter the same load, legs and angle to compare its WLL against the webbing row.',
+      p2: 'Wire rope sling entry: 6×19 IWRC or 6×36 IWRC rope, rated per ISO 2408 and ASME B30.9. Wire rope is stronger per kilogram than chain and tolerates bending over sheaves better than 6×7, but spliced or clipped eyes typically retain 80–90% of rope strength. Use the wire rope capacity calculator and the wire rope size chart for diameter, breaking load and termination efficiency.',
+      chainLink: 'Chain sling WLL calculator',
+      ropeCalcLink: 'Wire rope capacity calculator',
+      ropeChartLink: 'Wire rope size chart',
+    },
   },
   zh: {
     width: '宽度',
@@ -57,6 +110,52 @@ const webCopy = {
     calcLead: '当吊带角度低于 90° 时，请先使用',
     calcLabel: '吊装角度计算器',
     calcTail: '计算每肢张力，再选择对应的吊带 WLL 行。',
+    s1: {
+      h: '一张表读完：颜色—宽度—直吊/锁吊/兜吊 WLL（EN 1492-1）',
+      answer: '把缝制的颜色带和宽度对到同一行，先读直吊 WLL，再乘拴挂系数：锁吊 ×0.8，兜吊 ×2.0。',
+      p1: '下表扁平吊带的额定工作载荷（WLL）以吨（t）计，依据 EN 1492-1:2000+A1:2008 表 5（额定工作载荷）及同一标准的颜色标识表。1 t = 1,000 kg = 2,205 lb。直吊、锁吊、兜吊是同一根吊带在不同拴挂方式下的额定值，不是改变角度后额外增加的承载能力。',
+      source: '来源：EN 1492-1:2000+A1:2008，表 5——扁平吊带 WLL（吨，t）；颜色编码依据该标准颜色标识表。直吊 = 1.0 × WLL，锁吊 = 0.8 × WLL，兜吊 = 2.0 × WLL。',
+    },
+    s2: {
+      h: '算例：5 t 载荷、2 腿、60° → 每腿 2.89 t，选 5 t 红带（150 mm）',
+      answer: '5 t 载荷用两肢、与水平面成 60° 时，每肢张力为 2.89 t；再按 EN 1492-1 的双肢系数，应选 5 t 红带（150 mm），而不是 3 t 黄带。',
+      steps: [
+        '第 1 步——每肢张力。每肢垂直分载 = 5 t ÷ 2 = 2.50 t。与水平面夹角 60° 时，角度系数表给出张力倍数 1 ÷ sin 60° = 1.155。每肢张力 = 2.50 t × 1.155 = 2.89 t。复核：2.50 ÷ 0.8660 = 2.887 t，取 2.89 t。每肢水平挤压 = 2.50 t ÷ tan 60° = 1.44 t。',
+        '第 2 步——吊带选型。EN 1492-1 用分档多肢系数评定多肢吊索：双肢时，距垂直 0–45°（距水平 45–90°）取 M = 1.4，距垂直 45–60°（距水平 30–45°）取 M = 1.0。与水平面成 60° 即距垂直 30°，取 M = 1.4。所需单肢 WLL = 5 t ÷ 1.4 = 3.57 t。',
+        '第 3 步——对照标准规格。3 t 黄带：3 t × 1.4 = 4.2 t 吊索总 WLL，低于 5 t 载荷；5 t 红带：5 t × 1.4 = 7.0 t ≥ 5 t。结论：选 5 t 红带（150 mm）。独立复核：5 ÷ 1.4 = 3.571 t；3 × 1.4 = 4.20 t < 5 t；5 × 1.4 = 7.00 t ≥ 5 t。2.89 t 的每肢张力低于红带单肢 5 t WLL，而黄带在这一双肢工况下不满足 EN 总成额定值。',
+      ],
+    },
+    s3: {
+      h: '角度从 90° 降到 60°、45°、30° 时腿张力怎么变',
+      answer: '同一 5 t 载荷、两肢吊装，每肢张力从 90° 的 2.50 t 升到 60° 的 2.89 t、45° 的 3.54 t 和 30° 的 5.00 t。',
+      p1: '公式：每肢张力 =（总载荷 ÷ 肢数）÷ sin θ；每肢水平挤压 =（总载荷 ÷ 肢数）÷ tan θ，θ 为与水平面夹角。逐行可独立核算：45° 时 2.50 ÷ 0.7071 = 3.54 t；30° 时 2.50 ÷ 0.5000 = 5.00 t。',
+      p2: '30° 是 ASME B30.9 的实用下限；此时每肢承受两倍垂直分载，每肢水平挤压达 4.33 t。5 t 红带在 30° 时没有余量（张力 5.00 t 对单肢 WLL 5 t），应升到 6 t 棕带（180 mm），或用平衡梁/加长吊索改变吊装几何。45° 时 5 t 红带仍高于 3.54 t 每肢张力，但每肢 2.50 t 的水平挤压必须与货物及吊点强度核对。',
+      th: ['与水平面夹角', '张力倍数', '每肢垂直分载', '每肢张力', '每肢水平挤压'],
+      shareLabel: '2.50 t',
+    },
+    s4: {
+      h: '锁吊 0.8 与兜吊 2.0 的适用条件与常见误用',
+      answer: '锁吊为直吊 WLL 的 0.8 倍，因为吊带自己夹住自己；兜吊只有在两股垂直、平行且均载时才是 2.0 倍。',
+      p1: '锁吊（0.8）：吊带绕过货物并穿过自身绳眼，锁紧段压在吊带上时使用。0.8 系数假设正常锁紧角（120° 及以上）和圆滑可靠的锁紧点。锐边、锁紧角小于 120°，或货物可能从锁紧处滑脱时，已超出该行范围——应重新评定拴挂方式、加护角，或改用其他拴挂方式。不得把 0.8 用于兜吊或单肢直吊。',
+      p2: '兜吊（2.0）：吊带兜住货物、由两股共同承载时使用。2.0 系数假设两股垂直、均分载荷且货物平衡。若货物较宽导致两股倾斜，必须按角度折减，系数不再是 2.0。只有一股受力、货物可能滚动，或用锁吊收拢兜吊时，不得按 2.0 计。',
+      p3: '拴挂系数与角度系数要分开计算。双肢兜吊在 60° 时，先用 2.0 的兜吊系数，再乘 1.155 的肢角张力倍数——不能合并成一个猜测值。最常见的错误是把锁吊当成 1.0、把兜吊不分平衡与否都当成 2.0，以及把算出的每肢张力对错拴挂方式那一列。',
+    },
+    s5: {
+      h: '把载荷、腿数、角度带进吊装角度计算器（预填）',
+      linkLabel: '打开已预填的吊装角度计算器：5 t、2 腿、60°、扁平吊带 →',
+      answer: '这组输入会返回每肢张力 2.89 t、张力系数 1.155、每肢水平挤压 1.44 t。',
+      p1: '链接在 URL 中设置 load=5、legs=2、angle=60、slingType=web。计算器加载时读取这些查询参数并填入必填输入项；如果 load、legs 或 angle 缺失或无法识别，则不生成任何结果。修改任一字段后按 Enter 或提交按钮——有效计算会替换上一次结果，无效值会清空结果面板，不会留下旧数字。桌面与移动端均可通过键盘和修改查询字符串完成“先清空、再替换”的验证。',
+      p2: '用计算器结果得到张力后，回到上表，选择角度折减后承载能力不小于该张力的第一行。对扁平吊带，最终选型仍要按第 2 节的 EN 1492-1 多肢系数复核。',
+    },
+    s6: {
+      h: '链式吊索与钢丝绳吊索的入口对照',
+      answer: '链式吊索适合高温、磨损或锐边载荷以及需要调节长度的场合；钢丝绳吊索适合需要高强度和较好柔性的场合；扁平吊带适合轻便、不伤表面的吊装。',
+      p1: '链式吊索入口：G80 / G100 合金链条，6–26 mm，按 EN 818-2 与 ASME B30.9 额定。链条耐高温、耐磨损、耐切割，可逐节调整长度；但自重较大，需要单独的检验制度。打开链式吊索 WLL 计算器，输入相同载荷、肢数与角度，与扁平吊带行对照。',
+      p2: '钢丝绳吊索入口：6×19 IWRC 或 6×36 IWRC 钢丝绳，按 ISO 2408 与 ASME B30.9 额定。钢丝绳单位重量强度高于链条，绕滑轮性能优于 6×7，但插编或绳夹绳眼通常只保留钢丝绳强度的 80–90%。用钢丝绳承载计算器和钢丝绳规格表查直径、破断拉力与端接效率。',
+      chainLink: '链式吊索 WLL 计算器',
+      ropeCalcLink: '钢丝绳承载计算器',
+      ropeChartLink: '钢丝绳规格表',
+    },
   },
 } as const;
 const wc = webCopy[lang];
@@ -64,18 +163,18 @@ const wc = webCopy[lang];
 
 <ChartHead lang={lang} kicker={tp.kicker} title={tp.title} sub={tp.sub} />
 
-<section class="py-16 lg:py-20">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+<section class='py-16 lg:py-20'>
+  <div class='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16'>
 
     <!-- CHAIN SLINGS -->
-    <div class="reveal">
-      <div class="mb-4">
-        <h2 class="display text-2xl text-white">{tp.chainTitle}</h2>
-        <p class="text-sm text-[#5c5c5c] mt-2 max-w-2xl">{tp.chainNote}</p>
+    <div class='reveal'>
+      <div class='mb-4'>
+        <h2 class='display text-2xl text-white'>{tp.chainTitle}</h2>
+        <p class='text-sm text-[#5c5c5c] mt-2 max-w-2xl'>{tp.chainNote}</p>
       </div>
-      <div class="panel overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="spec-table">
+      <div class='panel overflow-hidden'>
+        <div class='overflow-x-auto'>
+          <table class='spec-table'>
             <thead>
               <tr>
                 <th>{t.charts.thChain}</th>
@@ -99,30 +198,32 @@ const wc = webCopy[lang];
       </div>
     </div>
 
-    <!-- WEB SLINGS -->
-    <div class="reveal">
-      <div class="mb-4">
-        <h2 class="display text-2xl text-white">{tp.webTitle}</h2>
-        <p class="text-sm text-[#5c5c5c] mt-2 max-w-2xl">{tp.webNote}</p>
-      </div>
-      <div class="mb-6 max-w-3xl space-y-3">
-        <p class="text-sm text-[#9d9d9d] leading-relaxed">
-          <strong class="text-white">{wc.lead}</strong> {wc.intro}
-        </p>
-        <p class="text-sm text-[#9d9d9d] leading-relaxed">
+    <!-- SECTION 1: WEBBING WLL TABLE -->
+    <article class='reveal space-y-6'>
+      <div>
+        <h2 class='display text-2xl md:text-3xl text-white'>{wc.s1.h}</h2>
+        <p class='text-base text-[#d4d4d4] leading-relaxed mt-4'><strong class='text-white'>{wc.s1.answer}</strong></p>
+        <p class='text-sm text-[#9d9d9d] leading-relaxed mt-3'>{wc.s1.p1}</p>
+        <p class='text-sm text-[#9d9d9d] leading-relaxed mt-3'>
           {wc.calcLead}{' '}
-          <a class="text-[#f97316] underline hover:text-white" href={p(lang, TOOL_PATHS.sling)}>{wc.calcLabel}</a>{' '}
+          <a class='text-[#f97316] underline hover:text-white' href={p(lang, TOOL_PATHS.sling)}>{wc.calcLabel}</a>{' '}
           {wc.calcTail}
         </p>
-        {lang === 'en' && (
-          <p class="text-sm text-[#9d9d9d] leading-relaxed">
-            Pair each sling with matching hardware: the <a class="text-[#f97316] underline hover:text-white" href="/en/crosby/g-209/">Crosby G-209 screw pin shackle WLL table</a> covers 0.5 t to 120 t anchor shackles, and if the lift uses steel instead of webbing the <a class="text-[#f97316] underline hover:text-white" href="/en/charts/wire-rope-size-chart/">wire rope sizes chart with breaking loads</a> lists 6x19, 6x36 and 6x7 rope by diameter.
-          </p>
-        )}
       </div>
-      <div class="panel overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="spec-table">
+
+      <div>
+        <h3 class='display text-xl text-white'>{tp.webTitle}</h3>
+        <p class='text-sm text-[#5c5c5c] mt-2 max-w-2xl'>{tp.webNote}</p>
+      </div>
+
+      <div class='space-y-3'>
+        <p class='text-sm text-[#9d9d9d] leading-relaxed'><strong class='text-white'>{wc.lead}</strong> {wc.intro}</p>
+        <p class='text-xs text-[#5c5c5c]'>{wc.s1.source}</p>
+      </div>
+
+      <div class='panel overflow-hidden'>
+        <div class='overflow-x-auto'>
+          <table class='spec-table'>
             <thead>
               <tr>
                 <th>{tp.thColor}</th><th>{wc.width}</th><th>WLL</th>
@@ -133,8 +234,8 @@ const wc = webCopy[lang];
               {WEB_SLINGS.map((w) => (
                 <tr>
                   <td>
-                    <span class="inline-flex items-center gap-2">
-                      <span class="inline-block w-3.5 h-3.5 rounded-full border border-white/20" style={`background:${colorNames[w.color].hex}`}></span>
+                    <span class='inline-flex items-center gap-2'>
+                      <span class='inline-block w-3.5 h-3.5 rounded-full border border-white/20' style={`background:${colorNames[w.color].hex}`}></span>
                       {lang === 'zh' ? colorNames[w.color].zh : colorNames[w.color].en}
                     </span>
                   </td>
@@ -149,14 +250,92 @@ const wc = webCopy[lang];
           </table>
         </div>
       </div>
-    </div>
 
-    <div class="panel p-6 reveal no-print flex flex-wrap items-center justify-between gap-4">
-      <p class="text-sm text-[#9d9d9d]">{t.sling.sub}</p>
-      <a href={p(lang, TOOL_PATHS.sling)} class="btn-safety">{t.tools.sling.name} →</a>
+      {lang === 'en' && (
+        <p class='text-sm text-[#9d9d9d] leading-relaxed'>
+          Pair each sling with matching hardware: the <a class='text-[#f97316] underline hover:text-white' href='/en/crosby/g-209/'>Crosby G-209 screw pin shackle WLL table</a> covers 0.5 t to 120 t anchor shackles, and if the lift uses steel instead of webbing the <a class='text-[#f97316] underline hover:text-white' href='/en/charts/wire-rope-size-chart/'>wire rope sizes chart with breaking loads</a> lists 6x19, 6x36 and 6x7 rope by diameter.
+        </p>
+      )}
+    </article>
+
+    <!-- SECTION 2: 5 t WORKED EXAMPLE -->
+    <article class='reveal space-y-4'>
+      <h2 class='display text-2xl md:text-3xl text-white'>{wc.s2.h}</h2>
+      <p class='text-base text-[#d4d4d4] leading-relaxed'><strong class='text-white'>{wc.s2.answer}</strong></p>
+      {wc.s2.steps.map((step) => (
+        <p class='text-sm text-[#9d9d9d] leading-relaxed'>{step}</p>
+      ))}
+    </article>
+
+    <!-- SECTION 3: ANGLE PROGRESSION -->
+    <article class='reveal space-y-4'>
+      <h2 class='display text-2xl md:text-3xl text-white'>{wc.s3.h}</h2>
+      <p class='text-base text-[#d4d4d4] leading-relaxed'><strong class='text-white'>{wc.s3.answer}</strong></p>
+      <p class='text-sm text-[#9d9d9d] leading-relaxed'>{wc.s3.p1}</p>
+      <div class='panel overflow-hidden'>
+        <div class='overflow-x-auto'>
+          <table class='spec-table'>
+            <thead>
+              <tr>
+                {wc.s3.th.map((h) => <th>{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {angleRows.map((row) => (
+                <tr>
+                  <td>{row.angle}°</td>
+                  <td>× {row.factor.toFixed(3)}</td>
+                  <td>{wc.s3.shareLabel}</td>
+                  <td>{row.tension.toFixed(2)} t</td>
+                  <td>{row.squeeze.toFixed(2)} t</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class='text-sm text-[#9d9d9d] leading-relaxed'>{wc.s3.p2}</p>
+    </article>
+
+    <!-- SECTION 4: CHOKER AND BASKET -->
+    <article class='reveal space-y-4'>
+      <h2 class='display text-2xl md:text-3xl text-white'>{wc.s4.h}</h2>
+      <p class='text-base text-[#d4d4d4] leading-relaxed'><strong class='text-white'>{wc.s4.answer}</strong></p>
+      <p class='text-sm text-[#9d9d9d] leading-relaxed'>{wc.s4.p1}</p>
+      <p class='text-sm text-[#9d9d9d] leading-relaxed'>{wc.s4.p2}</p>
+      <p class='text-sm text-[#9d9d9d] leading-relaxed'>{wc.s4.p3}</p>
+    </article>
+
+    <!-- SECTION 5: PREFILLED CALCULATOR -->
+    <article class='reveal space-y-4' id='sling-calculator-prefill'>
+      <h2 class='display text-2xl md:text-3xl text-white'>{wc.s5.h}</h2>
+      <p class='no-print'>
+        <a class='btn-safety !py-2.5 !px-5 text-sm' href={`${p(lang, TOOL_PATHS.sling)}?load=5&legs=2&angle=60&slingType=web`}>{wc.s5.linkLabel}</a>
+      </p>
+      <p class='text-base text-[#d4d4d4] leading-relaxed'><strong class='text-white'>{wc.s5.answer}</strong></p>
+      <p class='text-sm text-[#9d9d9d] leading-relaxed'>{wc.s5.p1}</p>
+      <p class='text-sm text-[#9d9d9d] leading-relaxed'>{wc.s5.p2}</p>
+    </article>
+
+    <!-- SECTION 6: CHAIN AND WIRE ROPE ENTRY -->
+    <article class='reveal space-y-4'>
+      <h2 class='display text-2xl md:text-3xl text-white'>{wc.s6.h}</h2>
+      <p class='text-base text-[#d4d4d4] leading-relaxed'><strong class='text-white'>{wc.s6.answer}</strong></p>
+      <p class='text-sm text-[#9d9d9d] leading-relaxed'>{wc.s6.p1}</p>
+      <p class='text-sm text-[#9d9d9d] leading-relaxed'>{wc.s6.p2}</p>
+      <ul class='list-disc pl-5 space-y-2 text-sm text-[#9d9d9d]'>
+        <li><a class='text-[#f97316] underline hover:text-white' href={p(lang, TOOL_PATHS.chain)}>{wc.s6.chainLink}</a></li>
+        <li><a class='text-[#f97316] underline hover:text-white' href={p(lang, TOOL_PATHS.rope)}>{wc.s6.ropeCalcLink}</a></li>
+        <li><a class='text-[#f97316] underline hover:text-white' href={p(lang, CHART_PATHS.wire)}>{wc.s6.ropeChartLink}</a></li>
+      </ul>
+    </article>
+
+    <div class='panel p-6 reveal no-print flex flex-wrap items-center justify-between gap-4'>
+      <p class='text-sm text-[#9d9d9d]'>{t.sling.sub}</p>
+      <a href={p(lang, TOOL_PATHS.sling)} class='btn-safety'>{t.tools.sling.name} →</a>
     </div>
   </div>
 </section>
 
-<ToolShell lang={lang} section="faq" faqTitle={tp.faqTitle} faqItems={faqItems} />
-<ToolShell lang={lang} section="cta" />
+<ToolShell lang={lang} section='faq' faqTitle={tp.faqTitle} faqItems={faqItems} />
+<ToolShell lang={lang} section='cta' />
