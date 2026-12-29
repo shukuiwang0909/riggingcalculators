@@ -245,6 +245,13 @@ const faqItems = isG209En
                 ))}
               </p>
             )}
+            {section.afterLinks && section.afterLinks.length > 0 && (
+              <div class="space-y-4">
+                {section.afterLinks.map((paragraph) => (
+                  <p class="text-sm text-[#9d9d9d] leading-relaxed">{paragraph}</p>
+                ))}
+              </div>
+            )}
           </section>
         ))}
       </div>

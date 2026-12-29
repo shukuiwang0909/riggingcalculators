@@ -14,6 +14,14 @@ const L = {
   resTitle: t.shackle.resTitle, quote: t.common.quote, recalc: t.common.recalc, print: t.common.print,
   warnTight: t.shackle.warnTight, warnOver: t.shackle.warnOver, none: t.shackle.none,
 };
+const msg = {
+  invalidLoad:
+    lang === 'zh' ? '请输入大于 0 的载荷（吨）。' : 'Enter a load greater than 0 tonnes.',
+  invalidOption:
+    lang === 'zh'
+      ? '无法识别类型或材质参数，请重新选择后再计算。'
+      : 'That type or material value is not recognised. Choose Screw Pin or Bolt Type, then calculate again.',
+};
 ---
 
 <div id={id} class="panel p-6 lg:p-8" style="box-shadow: 0 0 60px hsla(21,100%,48%,0.06)">
@@ -22,7 +30,7 @@ const L = {
     <span class="micro">ASME B30.26</span>
   </div>
 
-  <form class="calc-form space-y-4">
+  <form class="calc-form space-y-4" novalidate>
     <div>
       <label class="micro block mb-2">{t.common.loadT}</label>
       <input type="number" name="load" class="field" placeholder="e.g. 10" min="0.01" max="120" step="any" required />
@@ -51,7 +59,7 @@ const L = {
 
   <div class="calc-error hidden mt-4 p-3 rounded border border-[#ef4444]/40 bg-[#ef4444]/10 text-sm text-[#ef4444]" role="alert"></div>
 
-  <div class="calc-result hidden mt-6 result-panel p-5">
+  <div class="calc-result hidden mt-6 result-panel p-5" aria-live="polite">
     <div class="flex items-center justify-between mb-4">
       <h3 class="font-bold text-[#f27e40]">{t.shackle.resTitle}</h3>
       <span class="r-model mono text-sm bg-[#f45500]/15 text-[#f27e40] px-3 py-1 rounded-full"></span>
@@ -73,7 +81,7 @@ const L = {
   {!compact && <p class="text-xs text-[#5c5c5c] mt-4 pt-4 border-t border-[#262626]">{t.common.disclaimer}</p>}
 </div>
 
-<script is:inline define:vars={{ data, L, id }}>
+<script is:inline define:vars={{ data, L, msg, id }}>
   (function () {
     var root = document.getElementById(id);
     if (!root) return;
@@ -81,22 +89,41 @@ const L = {
     var errEl = root.querySelector('.calc-error');
     var resEl = root.querySelector('.calc-result');
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var load = parseFloat(form.load.value);
-      if (!load || load <= 0) return;
+    var TYPES = ['screw-pin', 'bolt-type'];
+    var MATERIALS = ['alloy', 'carbon'];
+
+    function clearOutput() {
+      resEl.classList.add('hidden');
+      root.querySelector('.r-model').textContent = '';
+      root.querySelector('.r-wll').textContent = '';
+      root.querySelector('.r-size').textContent = '';
+      root.querySelector('.r-pin').textContent = '';
+      root.querySelector('.r-weight').textContent = '';
+      var warnEl = root.querySelector('.r-warn');
+      warnEl.textContent = '';
+      warnEl.classList.add('hidden');
+    }
+
+    function showError(text) {
+      clearOutput();
+      errEl.textContent = text;
+      errEl.classList.remove('hidden');
+    }
+
+    function run() {
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+      clearOutput();
+      var raw = form.load.value == null ? '' : String(form.load.value).trim();
+      var load = parseFloat(raw);
+      if (!raw || !isFinite(load) || load <= 0) { showError(msg.invalidLoad); return; }
+      var type = form.type.value;
+      var material = form.material.value;
       var filtered = data.filter(function (s) {
-        return (!form.type.value || s.type === form.type.value) &&
-               (!form.material.value || s.material === form.material.value);
+        return (!type || s.type === type) && (!material || s.material === material);
       }).sort(function (a, b) { return a.wll - b.wll; });
       var s = filtered.find(function (x) { return x.wll >= load; });
-      if (!s) {
-        errEl.textContent = L.none;
-        errEl.classList.remove('hidden');
-        resEl.classList.add('hidden');
-        return;
-      }
-      errEl.classList.add('hidden');
+      if (!s) { showError(L.none); return; }
       root.querySelector('.r-model').textContent = s.model;
       root.querySelector('.r-wll').textContent = s.wll + ' t';
       root.querySelector('.r-size').textContent = s.sizeFmt;
@@ -109,9 +136,35 @@ const L = {
       else warn.classList.add('hidden');
       resEl.classList.remove('hidden');
       if (typeof gtag !== 'undefined') gtag('event', 'tool_complete', { tool_name: 'shackle_size_calculator', result_value: s.wll, page: location.pathname });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      run();
     });
 
-    root.querySelector('.r-recalc').addEventListener('click', function () { resEl.classList.add('hidden'); });
+    // Query-string prefill: load, type, material. Unknown values never derive a result.
+    var params = new URLSearchParams(window.location.search);
+    if (params.has('load') || params.has('type') || params.has('material')) {
+      var rawLoad = params.get('load');
+      var rawType = params.get('type');
+      var rawMaterial = params.get('material');
+      if ((rawType !== null && rawType !== '' && TYPES.indexOf(rawType) < 0) ||
+          (rawMaterial !== null && rawMaterial !== '' && MATERIALS.indexOf(rawMaterial) < 0)) {
+        showError(msg.invalidOption);
+      } else {
+        if (rawLoad !== null) form.load.value = rawLoad;
+        if (rawType !== null) form.type.value = rawType;
+        if (rawMaterial !== null) form.material.value = rawMaterial;
+        run();
+      }
+    }
+
+    root.querySelector('.r-recalc').addEventListener('click', function () {
+      clearOutput();
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+    });
     root.querySelector('.r-print').addEventListener('click', function () { window.print(); });
   })();
 </script>
