@@ -2,10 +2,12 @@ export const WIRE_ROPE_SIZES_LAST_MODIFIED = '2026-12-14';
 
 export const WIRE_ROPE_SIZES_KEYWORDS = {
   primaryKeyword: 'wire rope sizes',
-  secondaryKeywords: ['steel wire rope sizes', 'webbing slings chart'],
+  secondaryKeywords: ['steel wire rope sizes', 'wire rope size chart', 'wire rope sizes mm and inches', 'webbing slings chart'],
   coveredWords: [
     'wire rope sizes',
     'steel wire rope sizes',
+    'wire rope size chart',
+    'wire rope sizes mm and inches',
     'wire rope diameter chart',
     'wire rope construction guide',
     'wire rope breaking load vs WLL',
