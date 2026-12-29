@@ -1,6 +1,6 @@
 ---
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS, BLOG_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, BLOG_PATHS, CHART_PATHS } from '../../i18n/paths';
 import { SHACKLES, fmtSize } from '../../data/rigging';
 import type { Locale } from '../../config';
 import ToolShell from '../ToolShell.astro';
@@ -118,6 +118,41 @@ const groups = [
       ) : (
         <p>Complete the rest of your lift check from the <a href={p(lang, '/')} class="text-[#f27e40] hover:underline">Rigging Calculators homepage</a>: calculate leg tension with the <a href={p(lang, TOOL_PATHS.sling)} class="text-[#f27e40] hover:underline">Sling Angle Calculator</a>, verify rope WLL with the <a href={p(lang, TOOL_PATHS.rope)} class="text-[#f27e40] hover:underline">Wire Rope Capacity Calculator</a>, or check working radius and load moment with the <a href={p(lang, TOOL_PATHS.crane)} class="text-[#f27e40] hover:underline">Crane Load Calculator</a>.</p>
       )}
+    </div>
+  </div>
+</section>
+
+<!-- REFERENCE CHARTS & FURTHER READING -->
+<section class="py-12 border-t border-[#1e1e1e] no-print" aria-labelledby="reference-reading-heading">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="micro mb-3 flex items-center gap-3"><span class="text-[#f45500]">::</span> {isZh ? '规格表与延伸阅读' : 'REFERENCE CHARTS & FURTHER READING'}</div>
+    <h2 id="reference-reading-heading" class="display text-2xl text-white mb-2">
+      {isZh ? '规格表与延伸阅读' : 'Reference charts and further reading'}
+    </h2>
+    <p class="text-sm text-[#9d9d9d] mb-6 max-w-3xl leading-relaxed">
+      {isZh
+        ? '用以下规格表核对额定工作载荷，并在索具知识库中查看卸扣选型与检验文章。'
+        : 'Cross-check working load limits in our reference charts, and read practical shackle selection and inspection guidance on the rigging blog.'}
+    </p>
+    <div class="grid md:grid-cols-3 gap-4">
+      <a href={p(lang, BLOG_PATHS.index)} class="block bg-[#0a0a0a] border border-[#1e1e1e] p-6 group hover:border-[#f45500]/40 transition-colors">
+        <div class="micro !text-[#5c5c5c] mb-2">{isZh ? '知识库' : 'BLOG'}</div>
+        <div class="display text-base text-white group-hover:text-[#f27e40] transition-colors">
+          {isZh ? '卸扣选型与检验文章：索具知识库 →' : 'Shackle selection guide on our rigging blog →'}
+        </div>
+      </a>
+      <a href={p(lang, CHART_PATHS.swl)} class="block bg-[#0a0a0a] border border-[#1e1e1e] p-6 group hover:border-[#f45500]/40 transition-colors">
+        <div class="micro !text-[#5c5c5c] mb-2">SWL / WLL</div>
+        <div class="display text-base text-white group-hover:text-[#f27e40] transition-colors">
+          {isZh ? 'SWL 表——安全工作载荷速查 →' : 'SWL chart — safe working load reference →'}
+        </div>
+      </a>
+      <a href={p(lang, CHART_PATHS.shackle)} class="block bg-[#0a0a0a] border border-[#1e1e1e] p-6 group hover:border-[#f45500]/40 transition-colors">
+        <div class="micro !text-[#5c5c5c] mb-2">ASME B30.26</div>
+        <div class="display text-base text-white group-hover:text-[#f27e40] transition-colors">
+          {isZh ? 'Crosby 卸扣规格表 →' : 'Crosby shackle size chart →'}
+        </div>
+      </a>
     </div>
   </div>
 </section>
