@@ -17,13 +17,23 @@ export interface G209ContentStep {
 }
 
 export interface G209ContentSection {
-  id: 'terminology' | 'size-pin-selection' | 'wll-use-guidance';
+  id:
+    | 'load-to-size'
+    | 'two-tonne-load'
+    | 'terminology'
+    | 'shackle-calculator'
+    | 'screw-pin-vs-bolt-type'
+    | 'side-load-multi-leg-rounding'
+    | 'size-pin-selection'
+    | 'wll-use-guidance';
   eyebrow: string;
   heading: string;
   paragraphs: string[];
   steps?: G209ContentStep[];
   bullets?: string[];
   links?: G209ContentLink[];
+  /** Paragraphs rendered below the link list, so the answer sits under the tool entry. */
+  afterLinks?: string[];
 }
 
 export interface G209Content {
@@ -44,14 +54,125 @@ export const CROSBY_G209_CONTENT: Record<G209Lang, G209Content> = {
     model: 'G-209',
     sections: [
       {
+        id: 'load-to-size',
+        eyebrow: 'LOAD → SIZE REVERSE LOOKUP',
+        heading: 'Working back from a 10 t load: why the Crosby G-209 must jump to 1-1/4" (12 t) and not 1-1/8" (9.5 t)',
+        paragraphs: [
+          'Answer first: a 10 t load needs the 1-1/4" Crosby G-209, rated 12 t WLL with a 32 mm pin and 2.75 kg unit weight. The 1-1/8" size, rated 9.5 t, is 0.5 t short and cannot be used for a 10 t lift — not as a tight call, but as a straight over-capacity condition.',
+          'The rule is the same one used throughout this page: choose the smallest tabulated size whose working load limit is greater than or equal to the actual load, and apply it to the highest single-leg tension the shackle will see. Scan the Full WLL & Dimensions Table above in ascending WLL order. The 1" size is rated 8.5 t, which is too small. The 1-1/8" size is rated 9.5 t; 9.5 < 10, so reject it. The next row is 1-1/4" at 12 t; 12 ≥ 10, so that is the pick: 1-1/4" nominal, 32 mm pin diameter, 2.75 kg.',
+          'Independently checked arithmetic: at 10 t the 1-1/8" shackle would run at 10 ÷ 9.5 = 1.053, or 105% of WLL — over the limit. The 1-1/4" shackle runs at 10 ÷ 12 = 0.83, or 83% of WLL, leaving 12 − 10 = 2 t (about 20%) of unused rated capacity. That 83% utilization is exactly what the shackle size calculator reports for the same input, and it is why the 1-1/4" row is the answer to a "10 tonne shackle" query on this page.',
+          'Units and primary source: every WLL figure on this page is in metric tonnes (1 t = 1000 kg) from the Crosby G-209 catalog working load limit table, reproduced in full in the Full WLL & Dimensions Table above (19 sizes, 0.5 t to 120 t). If your lift plan is written in short tons (1 short ton = 2000 lb = 0.9072 t), convert before comparing: 9.5 t ≈ 10.5 short tons and 12 t ≈ 13.2 short tons, so a 10-short-ton (9.07 t) lift would in fact sit just under the 1-1/8" rating — but the 10 t metric lift in this example does not.',
+          'Design basis: the tabulated WLL is the working limit, not the proof load or the breaking load. Crosby publishes a 6:1 design factor for the G-209, and proof load is 2× WLL; ASME B30.26 requires a design factor of at least 5:1 for alloy shackles. None of those change the selection step — the load is still compared against the tabulated WLL, using the table row rather than the catalog pin size or the shackle weight.',
+        ],
+        steps: [
+          {
+            title: 'Read the real tension',
+            body: 'Take the maximum single-leg tension the shackle will carry — 10 t in this example — not the total lifted weight when several legs share the load.',
+          },
+          {
+            title: 'Scan the WLL column upward',
+            body: 'The 1" row at 8.5 t and the 1-1/8" row at 9.5 t both sit below 10 t, so both fail the WLL ≥ load test.',
+          },
+          {
+            title: 'Take the first passing row',
+            body: 'The 1-1/4" row is rated 12 t WLL with a 32 mm pin and 2.75 kg unit weight: 12 ≥ 10, so it is the pick.',
+          },
+          {
+            title: 'Check the hardware',
+            body: 'The 32 mm pin must pass the hole or eye without forcing, seat fully and engage the thread, and the bow opening must accept the sling eye or master link.',
+          },
+        ],
+        links: [
+          { label: 'Shackle Size Calculator (prefilled with 10 t, screw pin)', path: '/[lang]/shackle-size-calculator/?load=10&type=screw-pin&material=alloy' },
+        ],
+      },
+      {
+        id: 'two-tonne-load',
+        eyebrow: 'LOAD → SIZE REVERSE LOOKUP (SMALL LOAD)',
+        heading: 'The mirror example: a 2 t load resolves to 1/2" with a 14 mm pin, and here is when you do not need the next size up',
+        paragraphs: [
+          'Answer first: a 2 t load resolves to the 1/2" Crosby G-209 — 2 t WLL, 14 mm pin diameter, 0.28 kg unit weight. It is the smallest row whose WLL is at or above 2 t, and because 2 t ÷ 2 t = 1.00 it sits exactly at 100% of WLL.',
+          'This is the symmetric case to the 10 t example above: the same "smallest WLL ≥ load" rule applied in the other direction. For 10 t the rule forced a step up because 9.5 t (1-1/8") was below the load; for 2 t the rule stops on the 1/2" row because 2 t already equals the load. The 1/4" size (0.5 t, 8 mm pin) is far below 2 t and is rejected; 1/2" is accepted; and there is no reason to climb further while the load stays at or under 2 t.',
+          'When 1/2" is enough and upsizing is unnecessary: the load on the shackle is at or below 2 t after sling angle and load-sharing are accounted for; the load is in line with the shackle centreline (no side load, no pull across the pin); multiple legs land on the bow rather than the pin side; the 14 mm pin fits the connection and engages full thread; and the lift plan accepts operation at 100% of WLL. The tabulated WLL already carries the Crosby 6:1 design factor and the ASME B30.26 minimum of 5:1, so 2 t on a 2 t WLL is inside the rating — the WLL is the working limit, not a figure to be derated again by habit.',
+          'When you should step up anyway: if your own lift plan demands margin above WLL (the shackle size calculator raises its tight-WLL warning whenever the WLL is less than 1.1× the load, which is exactly what happens at 2 t on a 2 t shackle); if the connection needs a larger pin or bow opening than the 14 mm pin and 1/2" body provide; if the rig side-loads the shackle (a 45° side load cuts the 2 t WLL to 1.4 t, below the 2 t load); or if uneven leg lengths or an off-centre centre of gravity put more than 2 t on one shackle.',
+        ],
+        steps: [
+          {
+            title: 'Compute the tension on this shackle',
+            body: 'Use 2 t after any sling angle factor, not the total lifted weight.',
+          },
+          {
+            title: 'Compare with the table rows',
+            body: '1/4" = 0.5 t (fails), 1/2" = 2 t (passes, exactly).',
+          },
+          {
+            title: 'Confirm the connection',
+            body: 'The 14 mm pin passes the hole or eye and the bow accepts the sling eye or master link.',
+          },
+          {
+            title: 'Stop at the first passing row',
+            body: 'Step up only if a lift-plan margin, a side load, or a hardware clearance rules the 1/2" out.',
+          },
+        ],
+        links: [
+          { label: 'Shackle Size Calculator (prefilled with 2 t, screw pin)', path: '/[lang]/shackle-size-calculator/?load=2&type=screw-pin&material=alloy' },
+        ],
+      },
+      {
         id: 'terminology',
         eyebrow: 'TERMINOLOGY & NAMING',
-        heading: 'Crosby G-209, G209, G 209 and Crosby shackles G209: what the name means',
+        heading: 'Model naming: G-209, G209, G 209 and Crosby shackles g209 all refer to the same shackle',
         paragraphs: [
           'Crosby G-209 is the catalog model number for the Crosby alloy screw pin anchor shackle. Catalog pages, distributor listings and search queries shorten or space the designation in several ways: G209, G 209, Crosby G209 shackle, or Crosby shackles G209. Every one of those phrasings refers to the same model: the forged alloy steel bow shackle with a threaded screw pin, rated from 0.5 t to 120 t across 19 standard sizes.',
           'Read the name in three parts. "Anchor" (also called "bow") describes the rounded bow that can accept multi-leg slings, wire rope thimbles and wide connections; a chain or dee shackle has a narrow oval bow and is intended for straight in-line, single-leg loads only. "Screw pin" means the pin threads into one ear of the bow and is tightened by hand, which suits temporary rigging that is assembled and disconnected often. The G-209 is the screw pin member of the Crosby alloy anchor family: the G-2130 is the bolt-type equivalent with a bolt, nut and cotter pin for permanent or vibrating service, and the S-209 is the carbon steel screw pin version rated 0.5 t to 17 t.',
           'When a specification, invoice or search result says Crosby G209 screw pin, it means the G-209 and not the G-2130. Both models share the same 19 sizes, the same WLL values and the same pin diameters, so the choice between them is about how the pin is retained, not about capacity.',
-          'Query variants such as "crosby shackles g209" or "crosby g 209 dimensions" are answered by the full WLL and dimensions table on this page, which lists WLL, nominal size, pin diameter and unit weight for all 19 sizes from 1/4" (8 mm pin) to 4" (104 mm pin).',
+          'Query variants such as "crosby shackles g209", "crosby g209" or "g209 shackle sizes" are all answered by the full WLL and dimensions table on this page, which lists WLL, nominal size, pin diameter and unit weight for all 19 sizes from 1/4" (8 mm pin) to 4" (104 mm pin). A listing for a "crosby g-209 screw pin shackle" is the G-209; a listing for a Crosby G-2130 bolt type is not, even though the sizes, WLL values and pin diameters match. Spacing and punctuation are not a specification: the model designation (G-209) plus the nominal size (for example 1-1/4") is the full identification you need on a purchase order or a lift plan.',
+        ],
+      },
+      {
+        id: 'shackle-calculator',
+        eyebrow: 'SHACKLE SIZE CALCULATOR',
+        heading: 'Take the worked loads into the shackle size calculator (load and type prefilled)',
+        paragraphs: [
+          'Answer first: open the shackle size calculator from the entries below and the two worked cases are already in the form. The 10 t link loads 10 t with the Screw Pin type and Alloy Steel material prefilled, and the calculator answers with the Crosby G-209 1-1/4": 12 t WLL, 32 mm pin, 2.75 kg. The 2 t link loads 2 t with the same prefills and answers with the G-209 1/2": 2 t WLL, 14 mm pin, 0.28 kg — together with the tight-WLL warning, because 2 t is 100% of that rating.',
+          'The prefill travels in the URL query string, so it survives bookmarking, sharing and the back button on desktop and mobile. Supported keys are load (tonnes), type (screw-pin or bolt-type) and material (alloy or carbon). The calculator writes the prefill into the form inputs first, then calculates from those inputs; it never treats its own output as an input.',
+        ],
+        links: [
+          { label: 'Shackle Size Calculator — 10 t, screw pin, alloy steel', path: '/[lang]/shackle-size-calculator/?load=10&type=screw-pin&material=alloy' },
+          { label: 'Shackle Size Calculator — 2 t, screw pin, alloy steel', path: '/[lang]/shackle-size-calculator/?load=2&type=screw-pin&material=alloy' },
+        ],
+        afterLinks: [
+          'Editable worked example: the load field is an input you can overwrite, not a fixed label. Type 10 with Screw Pin selected and press Calculate Shackle Size — the result panel shows Crosby G-209, 12 t, 1-1/4", 32 mm, 2.75 kg. Now overwrite 10 with 0, or with a negative number: the previous result clears, no derived shackle is shown, and an error asks for a load greater than zero. Overwrite it with 2: the panel is replaced by the 1/2" G-209, 2 t, 14 mm, 0.28 kg. The output is rewritten each time and never appended to, so the last valid input is the only result on screen. The same valid → invalid → different valid sequence works from the keyboard (Tab to the load field, type, press Enter) and from the query string (?load=10&type=screw-pin&material=alloy, then ?load=0, then ?load=2&type=screw-pin&material=alloy) on desktop and mobile.',
+          'Missing or unknown values never produce an answer. A URL with no load (for example ?type=screw-pin), a non-numeric load (?load=ten), a load of zero, or an unrecognised type such as ?type=pin all clear the result panel and show an error instead of guessing a shackle. Loads above the 120 t table maximum return the "no shackle found" message rather than an oversized pick.',
+        ],
+      },
+      {
+        id: 'screw-pin-vs-bolt-type',
+        eyebrow: 'PIN TYPE BOUNDARY',
+        heading: 'G-209 screw pin or G-2130 bolt pin: where the choice actually turns',
+        paragraphs: [
+          'Answer first: choose the G-209 screw pin when the shackle will be assembled and disconnected as temporary rigging and the pin can be inspected, re-tightened and moused on every use; choose the G-2130 bolt type when the connection is permanent or semi-permanent, or when vibration or repeated load cycling could rotate the pin. Capacity does not decide this — across all 19 standard sizes, from 1/4" (0.5 t) to 4" (120 t), the G-209 and G-2130 share the same WLL values and the same pin diameters, as the size-by-size comparison table above shows.',
+          'The boundary in mechanical terms is pin retention. The G-209 pin threads into one ear of the bow and is tightened by hand, then backed off about a quarter turn so it can seat under load; it is retained by friction and by mousing (safety wire through the collar hole and the ear) where ASME B30.26 says vibration or load cycling could rotate it. The G-2130 replaces that pin with a bolt secured by a nut and a cotter pin, so it needs no hand-seating and cannot walk out under cyclic load.',
+          'Practical edges of the boundary: a screw pin that cannot be reached for mousing after installation belongs on a G-2130; a shackle that will be left on a structure for months belongs on a G-2130; a shackle that is fitted, loaded and removed several times a day is faster and easier as a G-209. Never replace the G-209 screw pin with a non-rated bolt to imitate the G-2130 — use the bolt-type model, which keeps the same WLL and pin diameter while supplying the correct bolt, nut and cotter pin. The shackle size calculator handles both: select Screw Pin or Bolt Type in the type field to restrict the answer to the matching pin style.',
+        ],
+      },
+      {
+        id: 'side-load-multi-leg-rounding',
+        eyebrow: 'SIDE LOAD & MULTI-LEG REDUCTIONS',
+        heading: 'Side-loaded or multi-leg picks: how to round a reduced WLL correctly',
+        paragraphs: [
+          'Answer first: apply the reduction to the tabulated WLL, compare the reduced value with the actual load, and then round down to the next size that passes — never round a reduced WLL up, and never pick a size whose in-line WLL merely looks close to the reduced figure. The reduction percentages used here are the ones stated on this page and in the side-load note above: at 45° off the shackle centreline the WLL drops to 70% of tabulated, and at 90° it drops to 50% (ASME B30.26 and Crosby guidance).',
+          'Worked case, 45° side load on the 10 t example: the 1-1/4" G-209 is rated 12 t in line, so its reduced WLL is 12 × 0.70 = 8.4 t. An 8.5 t side-loaded load therefore fails on the 1-1/4" (8.5 > 8.4) even though 8.5 t sits just under the 12 t tabulated rating. Done the other way round the arithmetic agrees: 8.5 ÷ 0.70 = 12.14 t of in-line WLL is required, which is above 12 t, so the next row up in the Full WLL & Dimensions Table is the one to take. The common error is to round the 8.4 t reduced value back up to 8.5 t and pick the 1" size — the 1" shackle is rated 8.5 t in line, so its own 45° reduced WLL is 8.5 × 0.70 = 5.95 t, far below the load.',
+          'Worked case, 90° side load: 12 × 0.50 = 6 t for the 1-1/4", and a 10 t load would need 10 ÷ 0.50 = 20 t of in-line WLL. The honest answer is not a bigger shackle: a 90° side load means the rig is pulling across the pin, so change the connection until the load is in line with the centreline before choosing any size.',
+          'Multi-leg picks use the same downwards discipline. Each shackle is sized on the highest single-leg tension — the sling angle factor is applied first, so a leg at 45° carries 1.414 times its vertical share and a leg at 30° carries twice — and multiple legs always land on the bow, never on the pin side. If legs are unequal or the centre of gravity sits off-centre, size on the most heavily loaded leg rather than total load ÷ legs. Reduced or per-leg values below a catalog row are still rounded down to the next larger row, and a load that exactly equals the row is accepted at 100% utilization with the calculator tight-WLL warning noted.',
+        ],
+        bullets: [
+          'Never use the proof load or the breaking load as a working limit; only the tabulated WLL applies.',
+          'Keep the load in line with the shackle centreline and in the plane of the bow; never pull across the pin.',
+          'Do not replace the screw pin with a non-rated bolt, and do not weld, heat, bend or re-thread a shackle.',
+          'Do not point-load the bow tip or use a shackle for lifting people unless it is specifically rated and controlled for that service.',
+          'Inspect before each use and at documented periodic intervals per ASME B30.26 (at least annually, more often in severe service).',
+          'Remove from service any shackle with cracks, deformation, gouges, damaged threads, a pin that will not seat, or wear approaching 10% of the original section.',
         ],
       },
       {
