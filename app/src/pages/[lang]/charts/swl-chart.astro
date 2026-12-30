@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import SwlChartPage from '../../../components/pages/SwlChartPage.astro';
 import { LOCALES, type Locale } from '../../../config';
 import { getDict } from '../../../i18n/ui';
-import { p, CHART_PATHS } from '../../../i18n/paths';
+import { p, CHART_PATHS, BLOG_PATHS } from '../../../i18n/paths';
 import { collectionPage, faqPage, breadcrumb } from '../../../lib/jsonld';
 
 export function getStaticPaths() {
@@ -39,4 +39,35 @@ const jsonLd = [
 
 <Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
   <SwlChartPage lang={lang} />
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20 no-print">
+    <div class="panel p-6 lg:p-8">
+      <p class="text-sm lg:text-base text-[#5c5c5c] leading-relaxed">
+        {lang === 'zh' ? (
+          <>
+            需要卸扣的详细尺寸？查看{' '}
+            <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline underline-offset-4 hover:text-[#f27e40] transition-colors">
+              卸扣规格表（Crosby G-209 / G-2130 / S-209 WLL、销轴直径与单重）
+            </a>
+            ；各部件选型与检验方法见{' '}
+            <a href={p(lang, BLOG_PATHS.index)} class="text-[#f45500] underline underline-offset-4 hover:text-[#f27e40] transition-colors">
+              吊装索具知识库的技术指南
+            </a>
+            。
+          </>
+        ) : (
+          <>
+            Need exact shackle dimensions? Open the{' '}
+            <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline underline-offset-4 hover:text-[#f27e40] transition-colors">
+              shackle size chart with Crosby G-209 / G-2130 / S-209 WLL, pin diameters and weights
+            </a>
+            , and read component selection and inspection guides in the{' '}
+            <a href={p(lang, BLOG_PATHS.index)} class="text-[#f45500] underline underline-offset-4 hover:text-[#f27e40] transition-colors">
+              technical guides on our rigging blog
+            </a>
+            .
+          </>
+        )}
+      </p>
+    </div>
+  </section>
 </Base>

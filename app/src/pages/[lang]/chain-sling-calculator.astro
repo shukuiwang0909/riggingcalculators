@@ -38,4 +38,42 @@ const jsonLd = [
 
 <Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
   <ChainSlingPage lang={lang} />
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
+    <div class="panel border border-[#1e1e1e] p-6">
+      <div class="micro mb-2 !text-[#f45500]">{lang === 'zh' ? '规格表速查' : 'REFERENCE CHARTS'}</div>
+      {lang === 'zh' ? (
+        <p class="text-sm text-muted leading-relaxed">
+          选好链条吊索规格后，可用{' '}
+          <a href={p(lang, '/charts/shackle-size-chart/')} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            卸扣规格表（Crosby G-209 / G-2130 / S-209 WLL 与尺寸）
+          </a>{' '}
+          匹配合适的卸扣，并查看{' '}
+          <a href={p(lang, '/charts/swl-chart/')} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            SWL 表（各索具部件安全工作载荷速查）
+          </a>{' '}
+          汇总各类索具部件的额定载荷。选型与检验方法详见{' '}
+          <a href={p(lang, '/blog/')} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            吊装索具知识库的技术指南
+          </a>
+          。
+        </p>
+      ) : (
+        <p class="text-sm text-muted leading-relaxed">
+          Once you have the chain sling size, match it with a shackle using the{' '}
+          <a href={p(lang, '/charts/shackle-size-chart/')} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            shackle size chart with Crosby G-209 / G-2130 / S-209 WLL and dimensions
+          </a>{' '}
+          and cross-check the{' '}
+          <a href={p(lang, '/charts/swl-chart/')} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            SWL chart of safe working loads for all rigging components
+          </a>
+          . Selection and inspection guidance is covered in the{' '}
+          <a href={p(lang, '/blog/')} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            technical guides on our rigging blog
+          </a>
+          .
+        </p>
+      )}
+    </div>
+  </section>
 </Base>
