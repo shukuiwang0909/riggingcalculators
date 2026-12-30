@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { LOCALES, type Locale } from '../../../config';
 import { getDict } from '../../../i18n/ui';
-import { p, BLOG_PATHS } from '../../../i18n/paths';
+import { p, BLOG_PATHS, CHART_PATHS } from '../../../i18n/paths';
 import { breadcrumb } from '../../../lib/jsonld';
 
 export function getStaticPaths() {
@@ -153,6 +153,37 @@ const jsonLd = [
         </a>
       ))}
     </div>
+
+    <section class="panel p-6 lg:p-8 mt-12 reveal">
+      <div class="micro mb-2 !text-[#f27e40]">{isZh ? '规格表速查' : 'QUICK REFERENCE CHARTS'}</div>
+      <p class="text-sm text-[#9d9d9d] leading-relaxed">
+        {isZh ? (
+          <>
+            需要直接查表？查看{' '}
+            <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline underline-offset-4 hover:text-[#f27e40] transition-colors">
+              卸扣规格表（Crosby G-209 / G-2130 / S-209 WLL 与尺寸）
+            </a>{' '}
+            与{' '}
+            <a href={p(lang, CHART_PATHS.swl)} class="text-[#f45500] underline underline-offset-4 hover:text-[#f27e40] transition-colors">
+              SWL 表（各索具部件安全工作载荷速查）
+            </a>
+            ，所有数据按 ASME B30.26 / B30.9 整理。
+          </>
+        ) : (
+          <>
+            Prefer to look values up directly? Browse the{' '}
+            <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline underline-offset-4 hover:text-[#f27e40] transition-colors">
+              shackle size chart with Crosby G-209 / G-2130 / S-209 WLL and dimensions
+            </a>{' '}
+            and the{' '}
+            <a href={p(lang, CHART_PATHS.swl)} class="text-[#f45500] underline underline-offset-4 hover:text-[#f27e40] transition-colors">
+              SWL chart of safe working loads for all rigging components
+            </a>
+            , all compiled per ASME B30.26 / B30.9.
+          </>
+        )}
+      </p>
+    </section>
 
   </div>
 </Base>

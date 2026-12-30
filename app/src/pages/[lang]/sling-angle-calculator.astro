@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import SlingPage from '../../components/pages/SlingPage.astro';
 import { LOCALES, type Locale } from '../../config';
 import { getDict } from '../../i18n/ui';
-import { p, TOOL_PATHS, CHART_PATHS } from '../../i18n/paths';
+import { p, TOOL_PATHS, CHART_PATHS, BLOG_PATHS } from '../../i18n/paths';
 import { softwareApp, faqPage, breadcrumb, howTo } from '../../lib/jsonld';
 
 export function getStaticPaths() {
@@ -62,4 +62,58 @@ const jsonLd = [
       </div>
     </section>
   )}
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
+    <div class="panel border border-[#f45500]/30 p-6 text-center">
+      <div class="micro !text-[#f27e40] mb-2">{lang === 'zh' ? 'SWL 速查' : 'SWL REFERENCE'}</div>
+      <p class="text-sm text-muted leading-relaxed">
+        {lang === 'zh' ? (
+          <>
+            选定吊索规格后，对照{' '}
+            <a href={p(lang, CHART_PATHS.swl)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              SWL 表（安全工作载荷速查）
+            </a>{' '}
+            核对卸扣、链条吊索、扁平吊带与钢丝绳的额定工作载荷是否匹配本次吊装。
+          </>
+        ) : (
+          <>
+            Once you have the sling tension, cross-check the{' '}
+            <a href={p(lang, CHART_PATHS.swl)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              SWL chart (working load limit reference)
+            </a>{' '}
+            to confirm shackles, chain slings, webbing slings and wire rope all match the lift.
+          </>
+        )}
+      </p>
+    </div>
+    <div class="panel border border-[#f45500]/30 p-6 text-center mt-4">
+      <div class="micro !text-[#f27e40] mb-2">{lang === 'zh' ? '深度指南' : 'DEEP-DIVE GUIDES'}</div>
+      <p class="text-sm text-muted leading-relaxed">
+        {lang === 'zh' ? (
+          <>
+            想进一步了解角度对张力的影响？阅读{' '}
+            <a href={p(lang, BLOG_PATHS.slingSpreader)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              吊索角度与展开梁选型指南
+            </a>{' '}
+            及{' '}
+            <a href={p(lang, BLOG_PATHS.index)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              吊装索具知识库中的更多技术文章
+            </a>
+            。
+          </>
+        ) : (
+          <>
+            Want to go deeper on how angle changes tension? Read the{' '}
+            <a href={p(lang, BLOG_PATHS.slingSpreader)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              sling angle vs spreader beam guide
+            </a>{' '}
+            and more{' '}
+            <a href={p(lang, BLOG_PATHS.index)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              sling capacity blog guides
+            </a>
+            .
+          </>
+        )}
+      </p>
+    </div>
+  </section>
 </Base>

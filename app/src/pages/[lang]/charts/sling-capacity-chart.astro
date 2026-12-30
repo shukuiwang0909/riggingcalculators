@@ -3,7 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import SlingChartPage from '../../../components/pages/SlingChartPage.astro';
 import { LOCALES, type Locale } from '../../../config';
 import { getDict } from '../../../i18n/ui';
-import { p, CHART_PATHS } from '../../../i18n/paths';
+import { p, CHART_PATHS, BLOG_PATHS } from '../../../i18n/paths';
 import { collectionPage, faqPage, breadcrumb } from '../../../lib/jsonld';
 
 export function getStaticPaths() {
@@ -39,4 +39,58 @@ const jsonLd = [
 
 <Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
   <SlingChartPage lang={lang} />
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
+    <div class="panel border border-[#f45500]/30 p-6 text-center">
+      <div class="micro !text-[#f27e40] mb-2">{lang === 'zh' ? 'SWL 速查' : 'SWL REFERENCE'}</div>
+      <p class="text-sm text-muted leading-relaxed">
+        {lang === 'zh' ? (
+          <>
+            表中 WLL 还需与整套索具匹配：用{' '}
+            <a href={p(lang, CHART_PATHS.swl)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              SWL 表（安全工作载荷速查）
+            </a>{' '}
+            核对卸扣、链条、吊带与钢丝绳的额定值组合是否满足本次吊装。
+          </>
+        ) : (
+          <>
+            The WLL values in the tables still need to match the whole rigging set: use the{' '}
+            <a href={p(lang, CHART_PATHS.swl)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              SWL chart (working load limit reference)
+            </a>{' '}
+            to verify the shackle, chain, sling and wire rope ratings work together for your lift.
+          </>
+        )}
+      </p>
+    </div>
+    <div class="panel border border-[#f45500]/30 p-6 text-center mt-4">
+      <div class="micro !text-[#f27e40] mb-2">{lang === 'zh' ? '深度指南' : 'DEEP-DIVE GUIDES'}</div>
+      <p class="text-sm text-muted leading-relaxed">
+        {lang === 'zh' ? (
+          <>
+            关于吊装角度与张力的更多分析，见{' '}
+            <a href={p(lang, BLOG_PATHS.slingSpreader)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              吊索角度与展开梁选型指南
+            </a>{' '}
+            与{' '}
+            <a href={p(lang, BLOG_PATHS.index)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              吊装索具知识库
+            </a>
+            中的其余技术文章。
+          </>
+        ) : (
+          <>
+            For more analysis of sling angles and leg tension, see the{' '}
+            <a href={p(lang, BLOG_PATHS.slingSpreader)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              sling angle vs spreader beam guide
+            </a>{' '}
+            and the rest of our{' '}
+            <a href={p(lang, BLOG_PATHS.index)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+              sling capacity blog guides
+            </a>
+            .
+          </>
+        )}
+      </p>
+    </div>
+  </section>
 </Base>
