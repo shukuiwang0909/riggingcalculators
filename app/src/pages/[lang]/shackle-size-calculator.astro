@@ -70,6 +70,36 @@ const jsonLd = [
 
 <Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
   <ShacklePage lang={lang} extraFaqs={selectionFaqs} dateModified={DATE_MODIFIED} />
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
+    <div class="panel border border-[#1e1e1e] p-6">
+      <div class="micro mb-2 !text-[#f45500]">{isZh ? '规格表速查' : 'REFERENCE CHARTS'}</div>
+      {isZh ? (
+        <p class="text-sm text-muted leading-relaxed">
+          需要直接查表对照？
+          <a href={p(lang, CHART_PATHS.shackle)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            Crosby 卸扣规格表
+          </a>
+          列出 G-209 / G-2130 / S-209 全系列 WLL 与尺寸，
+          <a href={p(lang, CHART_PATHS.swl)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            SWL 表（安全工作载荷速查）
+          </a>
+          汇总各类索具部件的额定工作载荷。
+        </p>
+      ) : (
+        <p class="text-sm text-muted leading-relaxed">
+          Prefer to look values up directly? The{' '}
+          <a href={p(lang, CHART_PATHS.shackle)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            Crosby shackle size chart
+          </a>{' '}
+          tabulates WLL and dimensions for every G-209 / G-2130 / S-209 size, and the{' '}
+          <a href={p(lang, CHART_PATHS.swl)} class="text-heading underline decoration-[#f45500] underline-offset-4 hover:text-[#f27e40] transition-colors">
+            SWL chart (working load limit reference)
+          </a>{' '}
+          summarizes safe working loads for all rigging components.
+        </p>
+      )}
+    </div>
+  </section>
   {lang === 'en' && (
     <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
       <div class="panel border border-[#f45500]/30 p-6 text-center">
