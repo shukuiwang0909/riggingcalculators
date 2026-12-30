@@ -263,17 +263,17 @@ const faqItems = isG209En
       <p class="text-sm text-[#9d9d9d] leading-relaxed">
         {lang === 'zh' ? (
           <>
-            对照完整规格表核对所有 Crosby 卸扣尺寸，请查看{' '}
-            <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline">Crosby {model} 卸扣规格表</a>；比较不同索具与卸扣的额定载荷，请参阅{' '}
-            <a href={p(lang, CHART_PATHS.swl)} class="text-[#f45500] underline">吊索与卸扣 SWL 速查表</a>；选型指南与检验要点见{' '}
-            <a href={p(lang, BLOG_PATHS.index)} class="text-[#f45500] underline">索具知识库：卸扣选型指南</a>。
+            对照完整规格表核对所有 Crosby 卸扣 WLL 与尺寸，请查看{' '}
+            <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline">Crosby {model} 卸扣规格表（shackle size chart）</a>；按工作载荷快速比较不同索具与卸扣的额定值，请参阅{' '}
+            <a href={p(lang, CHART_PATHS.swl)} class="text-[#f45500] underline">卸扣与吊索 SWL（WLL）速查表</a>；完整的选型步骤、销轴匹配与检验要点见{' '}
+            <a href={p(lang, BLOG_PATHS.shackleGuide)} class="text-[#f45500] underline">卸扣尺寸选型博客指南</a>。
           </>
         ) : (
           <>
-            Cross-check every size in the{' '}
-            <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline">Crosby {model} shackle size chart</a>, compare ratings for slings and shackles in the{' '}
-            <a href={p(lang, CHART_PATHS.swl)} class="text-[#f45500] underline">SWL chart for slings and shackles</a>, and read the{' '}
-            <a href={p(lang, BLOG_PATHS.index)} class="text-[#f45500] underline">Rigging blog: shackle selection guide</a>.
+            Cross-check every WLL and dimension in the{' '}
+            <a href={p(lang, CHART_PATHS.shackle)} class="text-[#f45500] underline">Crosby {model} shackle size chart</a>, compare working-load ratings for slings and shackles in the{' '}
+            <a href={p(lang, CHART_PATHS.swl)} class="text-[#f45500] underline">shackle WLL (SWL) chart</a>, and follow the step-by-step{' '}
+            <a href={p(lang, BLOG_PATHS.shackleGuide)} class="text-[#f45500] underline">shackle selection blog guide</a> for sizing, pin matching and inspection.
           </>
         )}
       </p>
