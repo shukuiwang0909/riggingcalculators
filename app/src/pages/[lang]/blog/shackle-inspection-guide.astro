@@ -162,6 +162,24 @@ const jsonLd = [
             </li>
           ))}
         </ol>
+        {!isZh && (
+          <p class="text-[#9d9d9d] leading-relaxed mt-6">
+            When measuring pin diameter and bow cross-sections, compare against published manufacturer specs. The{' '}
+            <a href={p(lang, '/crosby/g-209/')} class="text-[#f27e40] underline decoration-[#f45500] underline-offset-4 hover:text-[#f45500] transition-colors">
+              crosby g 209
+            </a>{' '}
+            spec page lists pin diameters from 8 mm to 104 mm across 19 sizes, so you can verify section loss against the correct baseline.
+          </p>
+        )}
+        {isZh && (
+          <p class="text-[#9d9d9d] leading-relaxed mt-6">
+            测量销轴直径与弓形体截面积时，应与制造商公布的规格数据进行比对。可查阅{' '}
+            <a href={p(lang, '/crosby/g-209/')} class="text-[#f27e40] underline decoration-[#f45500] underline-offset-4 hover:text-[#f45500] transition-colors">
+              crosby g 209
+            </a>{' '}
+            规格页，其中列出 19 个规格（销轴直径 8 mm 至 104 mm）的标准尺寸，便于核对截面磨损是否超标。
+          </p>
+        )}
       </section>
 
       <div class="panel border border-[#f45500]/30 p-6 text-center">
