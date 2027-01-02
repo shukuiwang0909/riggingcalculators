@@ -37,6 +37,64 @@ const jsonLd = [
 ---
 
 <Base lang={lang} title={meta[lang].title} description={meta[lang].description} path={path} jsonLd={jsonLd}>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 lg:pt-16 pb-8">
+    <div class="panel border border-[#f45500]/30 p-6 lg:p-8">
+      <div class="micro !text-[#f27e40] mb-2">{lang === 'zh' ? '直接答案' : 'DIRECT ANSWER'}</div>
+      <h2 class="display text-2xl text-heading mb-4">
+        {lang === 'zh' ? '吊索张力怎么算？' : 'What is the sling angle formula?'}
+      </h2>
+      <p class="text-sm text-muted leading-relaxed mb-4">
+        {lang === 'zh' ? (
+          <>
+            每肢张力 <span class="mono text-heading">T = (W / n) ÷ sin θ</span>，其中 W 为总载荷（t），n 为吊索肢数，θ 为吊索与水平面的夹角（若量的是与垂直方向的夹角，则用其余角形式 <span class="mono text-heading">T = (W / n) ÷ cos(90° − θ)</span>）。依据 ASME B30.9《Slings》。
+          </>
+        ) : (
+          <>
+            Tension per leg is <span class="mono text-heading">T = (W / n) ÷ sin θ</span>, where W is the total load (t), n is the number of sling legs, and θ is the sling angle measured from the horizontal (if you measure from vertical, use the complement form <span class="mono text-heading">T = (W / n) ÷ cos(90° − θ)</span>). Per ASME B30.9 <em>Slings</em>.
+          </>
+        )}
+      </p>
+      <div class="grid sm:grid-cols-3 gap-3 mb-4">
+        <div class="result-panel p-4">
+          <div class="micro mb-1">60° · ×1.155</div>
+          <div class="mono text-heading text-sm">3.0 ÷ sin 60°</div>
+          <div class="stat-num text-lg">= 3.464 t/leg</div>
+        </div>
+        <div class="result-panel p-4">
+          <div class="micro mb-1">45° · ×1.414</div>
+          <div class="mono text-heading text-sm">3.0 ÷ sin 45°</div>
+          <div class="stat-num text-lg">= 4.243 t/leg</div>
+        </div>
+        <div class="result-panel p-4">
+          <div class="micro mb-1">30° · ×2.000</div>
+          <div class="mono text-heading text-sm">3.0 ÷ sin 30°</div>
+          <div class="stat-num text-lg">= 6.0 t/leg</div>
+        </div>
+      </div>
+      <p class="text-sm text-muted leading-relaxed mb-4">
+        {lang === 'zh' ? (
+          <>
+            算例：12 t 载荷、4 肢吊索，每肢垂直分载 W/n = 12 ÷ 4 = 3.0 t。60° 时每肢张力 3.0 ÷ 0.866 = 3.464 t；同一载荷降到 45° 时升至 3.0 ÷ 0.707 = 4.243 t；最坏情形 30°（ASME B30.9 下限）按系数 ×2.000 达 6.0 t/肢。
+          </>
+        ) : (
+          <>
+            Worked example: a 12 t load on a 4-leg sling gives a vertical share of W/n = 12 ÷ 4 = 3.0 t per leg. At 60° each leg carries 3.0 ÷ 0.866 = 3.464 t; drop the same load to 45° and it rises to 3.0 ÷ 0.707 = 4.243 t per leg; the worst case at 30° (the ASME B30.9 minimum) is 3.0 × 2.000 = 6.0 t per leg.
+          </>
+        )}
+      </p>
+      <p class="text-sm text-muted leading-relaxed">
+        {lang === 'zh' ? (
+          <>
+            对照本页下方 ASME B30.9 张力系数表（60° ×1.155、45° ×1.414、30° ×2.000）：用每肢张力乘以对应系数，再查下方链条吊索 WLL 表——选出单肢垂直 WLL ≥ 计算张力的最小 G80 链条直径（例：4.243 t/肢需 WLL ≥ 4.243 t 的链条，如 8 mm G80，4.25 t WLL）。
+          </>
+        ) : (
+          <>
+            Cross-check against the ASME B30.9 tension factor table below (60° ×1.155, 45° ×1.414, 30° ×2.000): multiply the vertical share per leg by the matching factor, then use the chain sling WLL table below to select the smallest Grade 80 chain whose single-leg vertical WLL meets or exceeds the calculated tension per leg (e.g. 4.243 t/leg needs a chain with WLL ≥ 4.243 t, such as 8 mm Grade 80 at 4.25 t WLL).
+          </>
+        )}
+      </p>
+    </div>
+  </section>
   <SlingPage lang={lang} />
   {lang === 'en' && (
     <section class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
