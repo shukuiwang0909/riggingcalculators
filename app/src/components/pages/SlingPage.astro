@@ -41,6 +41,79 @@ const factorNotes = [t.sling.notes.n90, t.sling.notes.n60, t.sling.notes.n45, t.
   <SlingCalc slot="calc" lang={lang} id="sling-calc" />
 </ToolShell>
 
+<!-- ANSWER FIRST -->
+<section class="py-12 lg:py-16 border-b border-[#1e1e1e]" aria-label={isZh ? '先给答案' : 'Answer first'}>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="micro mb-2 flex items-center gap-3"><span class="text-[#f45500]">::</span>{isZh ? '先给答案' : 'ANSWER FIRST'}</div>
+    <h2 class="display text-2xl lg:text-3xl text-white mb-4">{isZh ? '吊带角度计算器：先看公式和答案' : 'Sling angle calculator: the formula and the answer, first'}</h2>
+
+    <div class="panel p-6 mb-4 reveal">
+      <div class="micro !text-[#f27e40] mb-3">{isZh ? '公式（ASME B30.9）' : 'THE FORMULA (ASME B30.9)'}</div>
+      <p class="mono text-lg text-white mb-2">T = W / (n · sin θ)</p>
+      <p class="text-sm text-muted leading-relaxed">
+        {isZh
+          ? 'T = 每肢吊索张力（t），W = 被吊物总重（t），n = 承载肢数，θ = 吊索与水平面的夹角（°）。θ 越小，sin θ 越小，每肢张力按 1/sin θ 倍放大。'
+          : 'T = tension per leg (t), W = total load (t), n = number of loaded legs, θ = sling angle to the horizontal (°). The smaller θ gets, the more each leg is multiplied by 1/sin θ.'}
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      <div class="panel p-6 reveal">
+        <div class="micro !text-[#f27e40] mb-3">{isZh ? '算例 1：60°' : 'EXAMPLE 1 — 60°'}</div>
+        <p class="text-sm text-muted leading-relaxed mb-2">
+          {isZh ? '2 肢链条吊索吊 5 t 工件，θ = 60°：' : 'A 2-leg chain sling lifts a 5 t load at θ = 60°:'}
+        </p>
+        <p class="mono text-sm text-white">T = 5 / (2 · sin 60°)</p>
+        <p class="mono text-sm text-white">T = 5 / (2 · 0.866) = <span class="text-[#f27e40] font-bold">2.89 t per leg</span></p>
+        <p class="text-xs text-[#5c5c5c] mt-3">{isZh ? '（核算：2.5 ÷ 0.8660 = 2.887 t）' : '(Check: 2.5 ÷ 0.8660 = 2.887 t)'}</p>
+      </div>
+      <div class="panel p-6 reveal">
+        <div class="micro !text-[#f27e40] mb-3">{isZh ? '算例 2：30°' : 'EXAMPLE 2 — 30°'}</div>
+        <p class="text-sm text-muted leading-relaxed mb-2">
+          {isZh ? '同一吊具压低至 θ = 30°：' : 'Same rigging, legs dropped to θ = 30°:'}
+        </p>
+        <p class="mono text-sm text-white">T = 5 / (2 · sin 30°)</p>
+        <p class="mono text-sm text-white">T = 5 / (2 · 0.5) = <span class="text-[#f27e40] font-bold">5.00 t per leg</span></p>
+        <p class="text-xs text-[#5c5c5c] mt-3">{isZh ? '角度减半，每肢张力几乎翻倍——低于 30° 应改用展开梁。' : 'Halving the angle nearly doubles leg tension — below 30° use a spreader beam.'}</p>
+      </div>
+    </div>
+
+    <div class="panel overflow-hidden reveal">
+      <div class="p-5 border-b border-[#1e1e1e]">
+        <div class="micro !text-[#f27e40] mb-2">{isZh ? '对照系数表：选链径' : 'LOAD-FACTOR TABLE — PICK YOUR CHAIN'}</div>
+        <p class="text-sm text-muted leading-relaxed">
+          {isZh
+            ? '先把总重除以肢数得每肢垂直分力，再乘以下表系数即每肢张力；对照下方链条 WLL 表选不小于该值的链径。'
+            : 'Divide the load by the number of legs, then multiply by the factor below to get tension per leg; pick a chain diameter whose WLL is at least that value from the chart under the calculator.'}
+        </p>
+      </div>
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>{t.sling.thAngle}</th>
+            <th>{t.sling.thMult}</th>
+            <th>{isZh ? '2 肢 · 5 t 示例' : '2-leg · 5 t example'}</th>
+            <th class="hidden sm:table-cell">{isZh ? '选链径（≥ 张力）' : 'Chain pick (≥ tension)'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>90°</td><td>×1.000</td><td>2.50 t</td><td class="hidden sm:table-cell">G80 ≥ 2.50 t WLL</td></tr>
+          <tr><td>60°</td><td>×1.155</td><td>2.89 t</td><td class="hidden sm:table-cell">G80 ≥ 2.89 t WLL</td></tr>
+          <tr><td>45°</td><td>×1.414</td><td>3.54 t</td><td class="hidden sm:table-cell">G80 ≥ 3.54 t WLL</td></tr>
+          <tr><td>30°</td><td>×2.000</td><td>5.00 t</td><td class="hidden sm:table-cell">G80 ≥ 5.00 t WLL</td></tr>
+        </tbody>
+      </table>
+      <div class="p-5 border-t border-[#1e1e1e]">
+        <p class="text-xs text-[#5c5c5c] leading-relaxed">
+          {isZh
+            ? '依据：ASME B30.9《Slings》的张力系数法（1/sin θ，θ 为与水平夹角）；示例数值独立复算。缺失或非正载荷不产生结果。'
+            : 'Basis: ASME B30.9 Slings factor method (1/sin θ, θ to horizontal); example values independently recomputed. Missing or non-positive load yields no result.'}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- TENSION FACTOR TABLE -->
 <section class="py-16 lg:py-20">
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
